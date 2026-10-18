@@ -1,0 +1,4 @@
+interface:
+  display_name: "Playwright Setup"
+  short_description: "Set up a Playwright suite with explicit decisions and a green smoke run"
+  default_prompt: "Use $playwright-setup to detect the project, decide server launch, authentication, latches and browsers, write the config from templates, run the suite green and report what it does not cover."

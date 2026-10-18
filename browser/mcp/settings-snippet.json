@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": ["mcp__devtools-local"],
+    "deny": [
+      "mcp__devtools-local__upload_file",
+      "mcp__devtools-local__drag",
+      "mcp__devtools-local__take_heapsnapshot"
+    ]
+  }
+}

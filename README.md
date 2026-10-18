@@ -4,7 +4,7 @@ A drop-in **orchestration workflow** for [Claude Code](https://claude.com/claude
 
 > **The core idea:** the main thread holds the conclusion; bounded agents do the reading, and an independent reviewer checks the writing.
 
-Synced to myfinance f0d50696 (2026-09-27).
+Synced to myfinance f0d50696 (2026-09-27). The optional browser layer (`browser/`) was added on 2026-10-04 from later downstream work; its sources and open items are in `browser/PROVENANCE.md`.
 
 ---
 
@@ -19,6 +19,7 @@ The orchestration pattern is reusable, but a real installation gets tangled up w
 - **Shared knowledge instead of per-agent memory.** Agents propose notes for `docs/agent-knowledge/`, and the main thread applies them.
 - **One tier table** (`.claude/rules/agents-roster.md`) that sets each agent's model and effort.
 - An **optional git guard hook** that blocks stash, restore, reset, `checkout --` and similar commands in a tree that several agents share.
+- An **optional browser-testing layer** for projects with a web UI: a `devtools-test` skill and a read-only `browser-tester` agent that drive a pinned Chrome DevTools MCP server, and a `playwright-setup` skill that stands up a Playwright suite from templates. Agents get a working setup quickly, and every project fact lives in one profile file. See [`browser/README.md`](browser/README.md).
 - A built-in discipline: **verify what agents did; never trust the self-report.**
 
 ---
@@ -51,6 +52,15 @@ claude-local-workflow/
 │   └── writer-brief-crib-digests.md
 ├── knowledge/                    → docs/agent-knowledge/ (INDEX + research/engineering/domain)
 ├── hooks/                        → .claude/hooks/ (optional git guard, its tests and settings snippet)
+├── browser/                      ← optional browser-testing layer, installed only on request (see browser/README.md)
+│   ├── agents/, skills/          → .claude/agents/browser-tester.md, .claude/skills/{devtools-test,playwright-setup}/
+│   ├── knowledge/                → docs/agent-knowledge/ (profile template, two research notes, UI-testing lessons)
+│   ├── mcp/                      → merged into .mcp.json and .claude/settings.json
+│   ├── codex/                    → .codex/agents/browser-tester.toml, .agents/skills/{devtools-test,playwright-setup}/, a Codex MCP snippet
+│   └── install-edits.md          ← verbatim edits to existing kit files, applied by the installers (not installed)
+├── tools/                        ← kit validation (not installed)
+│   ├── validate-kit.sh           ← wrapper: checks for python3 and jq, then runs the sidecar
+│   └── validate-kit.py           ← the checks, the negative cases and the optional --e2e run
 └── codex/
     ├── skills/local-workflow/    → .agents/skills/local-workflow/ (SKILL.md, openai.yaml, references incl. playbooks.md)
     ├── agents/*.toml             → .codex/agents/ (the same nine house agents)
@@ -76,9 +86,10 @@ Model and effort tiers are set only in `rules/agents-roster.md`; the columns bel
 | `code-reviewer` | opus / high | read-only | The defect pass after every code-changing wave. Derives the delta from git. |
 | `adversarial-reviewer` | opus / high | read-only | Challenges the design when a change embodies a material design choice. |
 | `localworkflow-sync` | opus / low | read-only | Drift audits across the workflow layer and the Codex mirror; guides adding a domain expert. |
+| `browser-tester` *(optional browser layer)* | sonnet / high | read-only; one MCP server | Runs the `devtools-test` check groups in a real Chrome against a throwaway local stack and returns PASS, ISSUES or BLOCKED per group. |
 | `<prj>-<domain>-expert` *(yours)* | opus / low | read-only | One per major subsystem, from `domain-expert-template.md`. |
 
-Readers pin a `tools:` allowlist (`Read, Grep, Glob, Bash, Skill, ToolSearch`) and preload `house-agent-contract`. `research-specialist` uses `disallowedTools` instead, so it keeps its web tools. The kit ships model **aliases**. `rules/agents-roster.md` explains when to pin full model IDs instead.
+Readers pin a `tools:` allowlist (`Read, Grep, Glob, Bash, Skill, ToolSearch`) and preload `house-agent-contract`. `research-specialist` uses `disallowedTools` instead, so it keeps its web tools. The optional `browser-tester` is the one reader with an MCP tool, pinned to exactly `mcp__devtools-local`. The kit ships model **aliases**. `rules/agents-roster.md` explains when to pin full model IDs instead.
 
 ---
 
@@ -100,7 +111,15 @@ Full detail lives in `skills/local-workflow/SKILL.md` and its `references/` (Cla
 - **Claude Code:** follow **[`DEPLOY.md`](DEPLOY.md)**. Copy the kit folder into the target project's root and ask your agent to run it, or run it by hand. It installs the skills, agents, rules and knowledge scaffold, optionally the git guard, then asks you to fill the placeholders, restart, and smoke-test.
 - **Codex:** follow **[`DEPLOY-CODEX.md`](DEPLOY-CODEX.md)**. It installs `.agents/skills/local-workflow/`, the nine `.codex/agents/*.toml` and the `docs/agent-rules/` twins, and shares `docs/agent-knowledge/` with the Claude install.
 
-Restart the session after installing. New agents, skills and hooks are picked up at session start.
+Both installers ask in Step 0 whether the project renders a web UI and, if so, install the optional browser layer (`DEPLOY.md` Step 6b; the browser step in `DEPLOY-CODEX.md`). Say no for API-only, CLI and library projects.
+
+Restart the session after installing. New agents, skills, hooks and MCP servers are picked up at session start, and a new project MCP server also needs your approval.
+
+---
+
+## Validating the kit
+
+`bash tools/validate-kit.sh` checks the browser layer without a network: JSON and TOML validity, the single MCP pin, agent tools and frontmatter, links, the anchors in `browser/install-edits.md`, the jq merge commands in `DEPLOY.md`, Claude and Codex twins, template tokens, and a set of negative cases that each break a copy of the kit and must be caught. It ends `fail=0` when clean and exits non-zero otherwise. It reads the kit and writes only to a temp directory. `--e2e` adds a network run that scaffolds a throwaway app, fills the Playwright templates, installs `@playwright/test` and Chromium, and expects `npx playwright test` to go green and the config's two latches to refuse an unset store variable. The git guard has its own tests: `bash hooks/run-guard-tests.sh hooks/cases.txt`.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **This is a run-once bootstrap runbook. Whoever runs it (a human or an AI agent) deletes the whole `claude-local-workflow/` folder at the end (Cleanup).** For Codex, follow `DEPLOY-CODEX.md` instead or as well.
 
-The kit installs the `local-workflow` skill, the shared `house-agent-contract` skill, nine house agents, three workflow rules and a `docs/agent-knowledge/` scaffold into a project. The git guard hook is optional. There are **two paths**: a greenfield repo needs only the baseline; an existing codebase also gets domain experts. If you are an AI agent running this, do Step 0, then that path's steps in order.
+The kit installs the `local-workflow` skill, the shared `house-agent-contract` skill, nine house agents, three workflow rules and a `docs/agent-knowledge/` scaffold into a project. The git guard hook and the browser-testing layer are optional. There are **two paths**: a greenfield repo needs only the baseline; an existing codebase also gets domain experts. If you are an AI agent running this, do Step 0, then that path's steps in order.
 
 ## What gets installed where
 
@@ -14,8 +14,9 @@ The kit installs the `local-workflow` skill, the shared `house-agent-contract` s
 | `rules/*.md` | `.claude/rules/` | `agents-roster.md` is the only model/effort tier table. |
 | `knowledge/` | `docs/agent-knowledge/` | Shared advisory notes that agents propose and the main thread applies. Replaces per-agent memory. |
 | `hooks/` *(optional)* | `.claude/hooks/` | Git guard: blocks stash / restore / reset / `checkout --` and similar in a tree other agents share. |
+| `browser/` *(optional)* | `.claude/skills/devtools-test/`, `.claude/skills/playwright-setup/`, `.claude/agents/browser-tester.md`, `docs/agent-knowledge/`, `.mcp.json`, `.claude/settings.json` (merged) | Browser-testing layer for projects with a web UI: Chrome DevTools MCP pass, Playwright setup, one project profile. See `browser/README.md`. |
 
-README.md, LICENSE, `docs/` and `codex/` are not installed by this runbook.
+README.md, LICENSE, `docs/`, `tools/` and `codex/` are not installed by this runbook.
 
 ---
 
@@ -24,6 +25,7 @@ README.md, LICENSE, `docs/` and `codex/` are not installed by this runbook.
 - Quick signals: `git log --oneline | head` (shallow or empty history suggests greenfield) and a count of source files.
 - Confirm with the user: **"Is this a greenfield project (little or no code yet), or an existing codebase you want domain experts for?"**
 - Ask once, too: **"Install the optional git guard hook?"** It needs `python3` (its test runner also needs `jq` and git 2.28 or newer) and blocks the listed git commands for you and every agent; you can still run them yourself with `! git …`.
+- Ask once, too: **"Does this project render a web UI? Install the optional browser-testing layer (Chrome DevTools MCP pass plus Playwright setup)?"** Quick signals: `package.json` dependencies such as react, vue, svelte, next, nuxt, vite or angular, or HTML templates. It needs Chrome 149 or newer, Node `^20.19 || ^22.12 || >=23` and `jq`. Say no for API-only, CLI and library projects; it can be added later with Step 6b.
 
 ---
 
@@ -38,13 +40,25 @@ README.md, LICENSE, `docs/` and `codex/` are not installed by this runbook.
    - `mkdir -p .claude/hooks && cp claude-local-workflow/hooks/* .claude/hooks/`
    - Merge the entry from `.claude/hooks/settings-snippet.json` into `.claude/settings.json` under `hooks.PreToolUse` (keep any existing entries), then delete the snippet file.
    - Test it: `bash .claude/hooks/run-guard-tests.sh .claude/hooks/cases.txt` must end with `fail=0`.
+6b. **Optional browser-testing layer** (only if the user said yes in Step 0).
+   1. **Copy.** `cp -R claude-local-workflow/browser/skills/devtools-test claude-local-workflow/browser/skills/playwright-setup .claude/skills/`, then `cp claude-local-workflow/browser/agents/browser-tester.md .claude/agents/`, then `cp -Rn claude-local-workflow/browser/knowledge/. docs/agent-knowledge/`. The `-n` keeps every file that already exists, so a re-run never overwrites the project's own `browser-testing-profile.md` or a note it edited. Some platforms exit non-zero when `cp -n` skips a file; that is expected here, so check with `ls` instead of the exit code.
+   2. **Merge the MCP server into `.mcp.json`.** Never overwrite an existing server, and keep an existing `devtools-local` entry as it is.
+      - No `.mcp.json`: `cp claude-local-workflow/browser/mcp/mcp.json.snippet .mcp.json`
+      - One exists: `jq -s '.[0] as $a | .[1] as $b | if (($a.mcpServers // {}) | has("devtools-local")) then $a else $a * $b end' .mcp.json claude-local-workflow/browser/mcp/mcp.json.snippet > .mcp.json.new && mv .mcp.json.new .mcp.json`
+      - Either way, confirm the entry carries the privacy and allowlist flags (an entry that was already there is kept as it is, so it may lack them): `jq -e '.mcpServers["devtools-local"].args | index("--isolated") != null and index("--no-usage-statistics") != null and index("--no-performance-crux") != null and index("--allowed-url-pattern") != null' .mcp.json`. It must print `true`. If it prints `false`, stop and fix the entry by hand from `browser/mcp/mcp.json.snippet`.
+   3. **Allow the server, and deny its three unused tools, in `.claude/settings.json`** (create `{}` first if absent; existing entries stay): `jq --slurpfile s claude-local-workflow/browser/mcp/settings-snippet.json '.permissions.allow = (((.permissions.allow // []) + $s[0].permissions.allow) | unique) | .permissions.deny = (((.permissions.deny // []) + $s[0].permissions.deny) | unique)' .claude/settings.json > .claude/settings.json.new && mv .claude/settings.json.new .claude/settings.json`. The allow rule covers the whole server and the agent's `tools:` pin does too, so the deny entries are what actually keep `upload_file`, `drag` and `take_heapsnapshot` out of reach.
+   4. **Apply the edits.** Follow `claude-local-workflow/browser/install-edits.md`: E01 to E21 and E30 to E32 (E22 to E29 belong to `DEPLOY-CODEX.md`). Each edit replaces one verbatim string and stops on a mismatch, except that an edit whose **New** text is already present is skipped (a re-run); a `bulk-editor` pass works well. Also follow the "Not edits" notes at the top of that file (the `.dockerignore` sentence).
+   5. **Allowlist port.** Ask the user for the port the app's throwaway run will serve on, and replace the placeholder `http://localhost:4310/*` in `.mcp.json` with its exact-port pattern before the restart. Do not leave `4310` unless the user confirms it is the app's port: a wrong port makes `/devtools-test setup` fail its smoke test only after a restart. Never use a wildcard port, and prefer a port other than the framework's default dev port (the owner's own dev server will want that one, and the allowlist must not admit it).
+   6. **Check the JSON.** `jq . .mcp.json .claude/settings.json > /dev/null` must print nothing, and `jq -e '((.permissions.allow // []) | index("mcp__devtools-local")) != null and ((.permissions.deny // []) | index("mcp__devtools-local__drag")) != null and ((.permissions.deny // []) | index("mcp__devtools-local__upload_file")) != null and ((.permissions.deny // []) | index("mcp__devtools-local__take_heapsnapshot")) != null' .claude/settings.json` must print `true`.
+   7. **Tell the user** to approve the project MCP server when Claude Code asks, then **restart**. A session started before `.mcp.json` existed runs only user-scope servers, so a smoke test from it proves nothing.
+   8. **After the restart:** run `/devtools-test setup` (it fills the profile with the user, checks Chrome and Node, and smoke-tests the server: the tools are found, `https://example.com/` is refused, the app origin is allowed, `browser-tester` sees the tools, and the least-privilege probes show that `research-specialist` and `code-digester` cannot reach the server, that `browser-tester` sees no other browser server, and that `drag` is denied; a built-in agent with no `tools:` pin, such as `general-purpose`, can still reach it). If the project has no Playwright suite, run `/playwright-setup`.
 7. **Fill the placeholders.**
    - `.claude/skills/local-workflow/SKILL.md` Skill map: replace the `<your domain A>` / `<your domain B>` rows with the project's real skills (often just the research row at first).
    - `.claude/agents/code-reviewer.md`: replace `<your project's standing invariants>` with the handful of invariants a reviewer must check on every delta, or delete the block.
    - `<your typecheck>`, `<your lint>`, `<your unit tests>` in the skill: the project's real commands.
-   - `grep -rn '<your ' .claude docs/agent-knowledge` lists what is left.
-8. **Models.** Agents ship with aliases (`model: opus`; `model: fable` for `deep-analyst`) and explicit `effort:`. To hold a tier regardless of the session's model, pin full model IDs and update `.claude/rules/agents-roster.md`, which explains the tradeoff.
-9. **Restart** the session so the new agents, skills and hook register, then smoke-test: dispatch `code-digester` on one small file and check its report ends with `CITATION_CHECK: pass`.
+   - `grep -rn '<your ' .claude docs/agent-knowledge` lists what is left. If Step 6b ran, the browser-testing profile's slots are expected to remain until `/devtools-test setup` fills them.
+8. **Models.** Agents ship with aliases (`model: opus`; `model: fable` for `deep-analyst`; `model: sonnet` for the optional `browser-tester`) and explicit `effort:`. To hold a tier regardless of the session's model, pin full model IDs and update `.claude/rules/agents-roster.md`, which explains the tradeoff.
+9. **Restart** the session so the new agents, skills and hook register, then smoke-test: dispatch `code-digester` on one small file and check its report ends with `CITATION_CHECK: pass`. If Step 6b ran, approve the `devtools-local` server when asked.
 10. **Later, as subsystems emerge:** add a `<prj>-<domain>-expert` per major subsystem (see Path B step 3), then restart.
 11. **Clean up.**
 
@@ -59,7 +73,7 @@ README.md, LICENSE, `docs/` and `codex/` are not installed by this runbook.
    - **By hand:** copy the template to `.claude/agents/<prj>-<domain>-expert.md`, fill every `<…>` placeholder, and add its Skill map row, its row in `.claude/rules/agents-roster.md` and its domain note.
 4. **Restart** so the experts register.
 5. **Digest the codebase.** Invoke `/local-workflow` with an investigation task; it fans out `code-digester` and the new experts. Apply the knowledge-note proposals they return to `docs/agent-knowledge/` yourself (agents propose; the main thread applies).
-6. **Verify.** `ls .claude/skills/local-workflow/references/playbooks .claude/agents .claude/rules docs/agent-knowledge` shows the nine playbooks, nine house agents plus each expert, three rules and the knowledge scaffold. Then clean up.
+6. **Verify.** `ls .claude/skills/local-workflow/references/playbooks .claude/agents .claude/rules docs/agent-knowledge` shows the nine playbooks, nine house agents plus each expert, three rules and the knowledge scaffold. With Step 6b done, it also shows `browser-tester.md`, `.claude/skills/devtools-test` and `.claude/skills/playwright-setup`. Then clean up.
 
 ---
 

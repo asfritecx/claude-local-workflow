@@ -1,0 +1,30 @@
+import { mkdir } from 'node:fs/promises'
+import path from 'node:path'
+import { expect, test as setup } from '@playwright/test'
+
+const AUTH_STATE_PATH = '{{AUTH_STATE_PATH}}'
+
+// Runs once (the "setup" project, see playwright.config.ts) before the browser
+// project's specs, signs in with a synthetic account and saves the session as
+// reusable storageState. playwright/.auth/ holds session cookies: never commit it.
+//
+// Seeded-session alternative (decisions.md, decision 2): replace the form steps
+// with the project's own test helper that creates a user and a session, then
+// `await context.addCookies(cookies)`. The helper must refuse to run without
+// the disposable-store latches.
+setup('sign in once and save the session', async ({ page }) => {
+  const email = process.env.E2E_USER_EMAIL
+  const password = process.env.E2E_USER_PASSWORD
+  if (!email || !password) {
+    throw new Error('E2E_USER_EMAIL and E2E_USER_PASSWORD must be set (a synthetic account only).')
+  }
+
+  await page.goto('{{SIGN_IN_PATH}}')
+  await page.getByLabel('{{EMAIL_LABEL}}').fill(email)
+  await page.getByLabel('{{PASSWORD_LABEL}}').fill(password)
+  await page.getByRole('button', { name: '{{SUBMIT_NAME}}' }).click()
+  await expect(page.getByRole('heading', { name: '{{SIGNED_IN_HEADING}}' })).toBeVisible()
+
+  await mkdir(path.dirname(AUTH_STATE_PATH), { recursive: true })
+  await page.context().storageState({ path: AUTH_STATE_PATH })
+})

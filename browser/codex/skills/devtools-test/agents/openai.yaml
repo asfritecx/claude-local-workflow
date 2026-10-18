@@ -1,0 +1,4 @@
+interface:
+  display_name: "DevTools Test"
+  short_description: "Live Chrome DevTools pass over the local synthetic stack"
+  default_prompt: "Use $devtools-test to run the shared check catalog against the local synthetic stack through the devtools-local MCP server, and report PASS, ISSUES or BLOCKED per group with evidence labels."

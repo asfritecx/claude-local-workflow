@@ -1,0 +1,71 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// BEGIN latches: delete this whole block (through END latches), and the
+// {{APP_STORE_ENV_VAR}} line in webServer.env below, only when the app has no store at all
+// (decisions.md, decision 3).
+// The suite resets data. {{STORE_ENV_VAR}} is a separate, explicit opt-in so this
+// config can never be pointed at the application's real store by omission:
+// throwing here (config load, before any test or webServer starts) is the only
+// way to guarantee that. Never fall back to {{APP_STORE_ENV_VAR}}.
+const storeUrl = process.env.{{STORE_ENV_VAR}}
+if (!storeUrl) {
+  throw new Error(
+    '{{STORE_ENV_VAR}} is not set. The Playwright suite requires a disposable store ' +
+      '(never the real {{APP_STORE_ENV_VAR}}); set {{STORE_ENV_VAR}} before running it.'
+  )
+}
+// Second latch: the reset helper checks it again.
+if (process.env.{{RESET_LATCH_VAR}} !== '1') {
+  throw new Error('{{RESET_LATCH_VAR}} must be "1" to run a suite that resets data.')
+}
+// END latches
+
+export default defineConfig({
+  testDir: '{{TEST_DIR}}',
+  // One disposable store backs the suite, so one worker. Raise this only with
+  // one store per worker.
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
+  use: {
+    baseURL: '{{BASE_URL}}',
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+  },
+  projects: [
+    // BEGIN auth: remove this project, the storageState line and the
+    // dependencies line when the app has no authenticated area.
+    {
+      name: 'setup',
+      testMatch: /.*\.setup\.ts/,
+    },
+    // END auth
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: '{{AUTH_STATE_PATH}}',
+      },
+      dependencies: ['setup'],
+    },
+  ],
+  // BEGIN webServer: remove it when an external launcher serves the app
+  // (decisions.md, decision 1) and point use.baseURL at the launcher's origin.
+  webServer: {
+    command: '{{START_COMMAND}}',
+    url: '{{BASE_URL}}',
+    // Never reuse a running server: it may be connected to a real store. With false,
+    // Playwright fails when the port is busy. Use !process.env.CI only after the owner
+    // confirms the server on that port is the disposable stack.
+    reuseExistingServer: false,
+    timeout: {{SERVER_TIMEOUT_MS}},
+    env: {
+      {{APP_STORE_ENV_VAR}}: storeUrl, // latches: remove this line with the latch block
+      // Add every variable the app needs. Pin the "no third-party sign-in
+      // provider" state by defining each provider's id and secret as ''.
+    },
+  },
+  // END webServer
+})
