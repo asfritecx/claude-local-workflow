@@ -48,6 +48,7 @@ claude-local-workflow/
 ├── agents/                       → .claude/agents/ (nine house agents)
 ├── rules/                        → .claude/rules/
 │   ├── agents-roster.md          ← the only model/effort tier table
+│   ├── anthropic-best-practices.md ← any `.claude/` change reads the current Anthropic docs page first (Claude-only, no Codex twin)
 │   ├── worktree-agent-dispatch.md
 │   └── writer-brief-crib-digests.md
 ├── knowledge/                    → docs/agent-knowledge/ (INDEX + research/engineering/domain)
@@ -64,7 +65,7 @@ claude-local-workflow/
 └── codex/
     ├── skills/local-workflow/    → .agents/skills/local-workflow/ (SKILL.md, openai.yaml, references incl. playbooks.md)
     ├── agents/*.toml             → .codex/agents/ (the same nine house agents)
-    └── agent-rules/              → docs/agent-rules/ (Codex twins of the three rules)
+    └── agent-rules/              → docs/agent-rules/ (Codex twins of the three workflow rules)
 ```
 
 `claude-local-workflow/` is the folder `git clone` creates. You copy it into a target project's root, install from it, then delete it (see `DEPLOY.md`). If it has a different folder name, substitute that name throughout.

@@ -2,7 +2,7 @@
 
 **This is a run-once bootstrap runbook. Whoever runs it (a human or an AI agent) deletes the whole `claude-local-workflow/` folder at the end (Cleanup).** For Codex, follow `DEPLOY-CODEX.md` instead or as well.
 
-The kit installs the `local-workflow` skill, the shared `house-agent-contract` skill, nine house agents, three workflow rules and a `docs/agent-knowledge/` scaffold into a project. The git guard hook and the browser-testing layer are optional. There are **two paths**: a greenfield repo needs only the baseline; an existing codebase also gets domain experts. If you are an AI agent running this, do Step 0, then that path's steps in order.
+The kit installs the `local-workflow` skill, the shared `house-agent-contract` skill, nine house agents, four rules (three workflow rules plus `anthropic-best-practices.md`) and a `docs/agent-knowledge/` scaffold into a project. The git guard hook and the browser-testing layer are optional. There are **two paths**: a greenfield repo needs only the baseline; an existing codebase also gets domain experts. If you are an AI agent running this, do Step 0, then that path's steps in order.
 
 ## What gets installed where
 
@@ -11,7 +11,7 @@ The kit installs the `local-workflow` skill, the shared `house-agent-contract` s
 | `skills/local-workflow/` | `.claude/skills/local-workflow/` | Router, contracts, roster; `references/` holds the brief contract, review gate, principles and nine playbooks. |
 | `skills/house-agent-contract/` | `.claude/skills/house-agent-contract/` | Preloaded into every read-only agent via `skills:`. Not user-invocable. |
 | `agents/*.md` | `.claude/agents/` | Nine house agents (see README roster). |
-| `rules/*.md` | `.claude/rules/` | `agents-roster.md` is the only model/effort tier table. |
+| `rules/*.md` | `.claude/rules/` | `agents-roster.md` is the only model/effort tier table. `anthropic-best-practices.md` loads on any `.claude/` file and sends the change to the current Anthropic docs page first. |
 | `knowledge/` | `docs/agent-knowledge/` | Shared advisory notes that agents propose and the main thread applies. Replaces per-agent memory. |
 | `hooks/` *(optional)* | `.claude/hooks/` | Git guard: blocks stash / restore / reset / `checkout --` and similar in a tree other agents share. |
 | `browser/` *(optional)* | `.claude/skills/devtools-test/`, `.claude/skills/playwright-setup/`, `.claude/agents/browser-tester.md`, `docs/agent-knowledge/`, `.mcp.json`, `.claude/settings.json` (merged) | Browser-testing layer for projects with a web UI: Chrome DevTools MCP pass, Playwright setup, one project profile. See `browser/README.md`. |
@@ -73,7 +73,7 @@ README.md, LICENSE, `docs/`, `tools/` and `codex/` are not installed by this run
    - **By hand:** copy the template to `.claude/agents/<prj>-<domain>-expert.md`, fill every `<…>` placeholder, and add its Skill map row, its row in `.claude/rules/agents-roster.md` and its domain note.
 4. **Restart** so the experts register.
 5. **Digest the codebase.** Invoke `/local-workflow` with an investigation task; it fans out `code-digester` and the new experts. Apply the knowledge-note proposals they return to `docs/agent-knowledge/` yourself (agents propose; the main thread applies).
-6. **Verify.** `ls .claude/skills/local-workflow/references/playbooks .claude/agents .claude/rules docs/agent-knowledge` shows the nine playbooks, nine house agents plus each expert, three rules and the knowledge scaffold. With Step 6b done, it also shows `browser-tester.md`, `.claude/skills/devtools-test` and `.claude/skills/playwright-setup`. Then clean up.
+6. **Verify.** `ls .claude/skills/local-workflow/references/playbooks .claude/agents .claude/rules docs/agent-knowledge` shows the nine playbooks, nine house agents plus each expert, four rules and the knowledge scaffold. With Step 6b done, it also shows `browser-tester.md`, `.claude/skills/devtools-test` and `.claude/skills/playwright-setup`. Then clean up.
 
 ---
 

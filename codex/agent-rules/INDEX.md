@@ -2,7 +2,7 @@
 
 These Markdown rules do not load automatically. Before changing a file, match its repository-relative path against the routes below and read every matching rule. Also load the relevant project skills from `.agents/skills/` and treat `AGENTS.md` as the repository-wide baseline.
 
-The rules below are the Codex twins of the workflow rules in `.claude/rules/`. They mirror shared facts only; model and effort tiers stay runtime-specific.
+The rules below are the Codex twins of the workflow rules in `.claude/rules/`. They mirror shared facts only; model and effort tiers stay runtime-specific. `.claude/rules/anthropic-best-practices.md` has no twin here on purpose: it governs `.claude/` files only.
 
 | Rule | Load for these paths or situations | Disposition |
 |---|---|---|
