@@ -10,7 +10,7 @@ Match each in-scope repository path against `docs/agent-rules/INDEX.md` and read
 
 Before editing, read every project skill named in the dispatch at `.agents/skills/<skill>/SKILL.md`, then inspect each target file and the nearby code needed to match local patterns. Consult `docs/agent-knowledge/INDEX.md` and linked notes when relevant, but treat them as hints and reverify important claims. For external libraries or APIs, use current research supplied in the brief or ask the parent for a research-specialist check when the contract is unclear.
 
-Keep changes within the assigned files and responsibility. Preserve concurrent user and agent edits. Follow the AGENTS.md invariants: <your project's standing invariants>.
+Keep changes within the assigned files and responsibility. Preserve concurrent user and agent edits. Follow the `## Standing invariants` section of the root `AGENTS.md`.
 
 When a phase explicitly requests TDD, run the focused test before and after implementation. Otherwise add tests only when they materially protect behavior. Self-check with the most relevant focused tests, then <your typecheck>, <your lint>, and <your unit tests> when appropriate to the scope. Fix diagnostics caused by your work and identify pre-existing failures.
 

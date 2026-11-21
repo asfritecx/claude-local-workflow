@@ -23,7 +23,7 @@ Read first:
 - <specific code or tests>
 
 Requirements:
-- <behavior and invariants>
+- <behavior, and only the standing invariants this change touches (the list lives in the `## Standing invariants` section of the root AGENTS.md; do not copy it)>
 - <accepted design decisions>
 - <error and edge-case expectations>
 

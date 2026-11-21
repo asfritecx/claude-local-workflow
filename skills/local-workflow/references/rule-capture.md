@@ -8,7 +8,7 @@ Capture is discretionary: do it when the bar below is met, and report it in the 
 
 - A confirmed defect or repeated gotcha reveals a non-obvious invariant. A finding judged rejected never becomes a rule.
 - The lesson is stable and tied to identifiable paths or symbols — you can name real `paths:` globs. If it applies everywhere, it is a CLAUDE.md candidate, which stays the user's curated layer — flag it instead.
-- Existing CLAUDE.md, skills, rules, and code comments do not already cover it — grep `.claude/rules/`, the relevant skills, and CLAUDE.md (its Gotchas section) first.
+- Existing CLAUDE.md, skills, rules, and code comments do not already cover it — grep `.claude/rules/`, the relevant skills, and CLAUDE.md (including its `## Standing invariants` section) first.
 - Forgetting it would cause a concrete correctness, security, privacy, or operational failure.
 - It changes a decision: a future agent reading it would act differently. Prose that restates what careful work already does is not a rule.
 - It has recurred at least twice, or a single occurrence cost real damage (lost work, a security or data defect). One-off surprises go in the run's trail, not the rules.

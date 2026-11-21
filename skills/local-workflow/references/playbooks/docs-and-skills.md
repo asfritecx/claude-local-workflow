@@ -7,6 +7,7 @@
 1. **Find the owner.** Work out which file owns the fact and change it there. Point to paths rather than restating them elsewhere.
    - Model tiers live only in `.claude/rules/agents-roster.md`.
    - Shared agent boilerplate lives only in `.claude/skills/house-agent-contract/SKILL.md`.
+   - Project invariants live only in the `## Standing invariants` section of the root `CLAUDE.md` (`.claude/rules/claude-md.md`).
 2. **Subtract first** (`references/principles.md`). Delete stale or duplicated prose before adding new prose. Ask whether the lesson could be a mechanism instead: a hook, script, test or lint rule (`references/rule-capture.md` rung 0).
 3. **Edit.**
    - For a file under `.claude/`, read the current Anthropic docs page for its type first (`.claude/rules/anthropic-best-practices.md` has the page list).

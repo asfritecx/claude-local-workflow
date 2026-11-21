@@ -2,7 +2,7 @@
 
 **This is a run-once bootstrap runbook. Whoever runs it (a human or an AI agent) deletes the whole `claude-local-workflow/` folder at the end (Cleanup).** For Codex, follow `DEPLOY-CODEX.md` instead or as well.
 
-The kit installs the `local-workflow` skill, the shared `house-agent-contract` skill, nine house agents, four rules (three workflow rules plus `anthropic-best-practices.md`) and a `docs/agent-knowledge/` scaffold into a project. The git guard hook and the browser-testing layer are optional. There are **two paths**: a greenfield repo needs only the baseline; an existing codebase also gets domain experts. If you are an AI agent running this, do Step 0, then that path's steps in order.
+The kit installs the `local-workflow` skill, the shared `house-agent-contract` skill, nine house agents, five rules (three workflow rules plus `anthropic-best-practices.md` and `claude-md.md`) and a `docs/agent-knowledge/` scaffold into a project. The git guard hook and the browser-testing layer are optional. There are **two paths**: a greenfield repo needs only the baseline; an existing codebase also gets domain experts. If you are an AI agent running this, do Step 0, then that path's steps in order.
 
 ## What gets installed where
 
@@ -11,7 +11,7 @@ The kit installs the `local-workflow` skill, the shared `house-agent-contract` s
 | `skills/local-workflow/` | `.claude/skills/local-workflow/` | Router, contracts, roster; `references/` holds the brief contract, review gate, principles and nine playbooks. |
 | `skills/house-agent-contract/` | `.claude/skills/house-agent-contract/` | Preloaded into every read-only agent via `skills:`. Not user-invocable. |
 | `agents/*.md` | `.claude/agents/` | Nine house agents (see README roster). |
-| `rules/*.md` | `.claude/rules/` | `agents-roster.md` is the only model/effort tier table. `anthropic-best-practices.md` loads on any `.claude/` file and sends the change to the current Anthropic docs page first. |
+| `rules/*.md` | `.claude/rules/` | `agents-roster.md` is the only model/effort tier table. `anthropic-best-practices.md` loads on any `.claude/` file and sends the change to the current Anthropic docs page first. `claude-md.md` loads on `CLAUDE.md` and keeps it short. |
 | `knowledge/` | `docs/agent-knowledge/` | Shared advisory notes that agents propose and the main thread applies. Replaces per-agent memory. |
 | `hooks/` *(optional)* | `.claude/hooks/` | Git guard: blocks stash / restore / reset / `checkout --` and similar in a tree other agents share. |
 | `browser/` *(optional)* | `.claude/skills/devtools-test/`, `.claude/skills/playwright-setup/`, `.claude/agents/browser-tester.md`, `docs/agent-knowledge/`, `.mcp.json`, `.claude/settings.json` (merged) | Browser-testing layer for projects with a web UI: Chrome DevTools MCP pass, Playwright setup, one project profile. See `browser/README.md`. |
@@ -54,9 +54,23 @@ README.md, LICENSE, `docs/`, `tools/` and `codex/` are not installed by this run
    8. **After the restart:** run `/devtools-test setup` (it fills the profile with the user, checks Chrome and Node, and smoke-tests the server: the tools are found, `https://example.com/` is refused, the app origin is allowed, `browser-tester` sees the tools, and the least-privilege probes show that `research-specialist` and `code-digester` cannot reach the server, that `browser-tester` sees no other browser server, and that `drag` is denied; a built-in agent with no `tools:` pin, such as `general-purpose`, can still reach it). If the project has no Playwright suite, run `/playwright-setup`.
 7. **Fill the placeholders.**
    - `.claude/skills/local-workflow/SKILL.md` Skill map: replace the `<your domain A>` / `<your domain B>` rows with the project's real skills (often just the research row at first).
-   - `.claude/agents/code-reviewer.md`: replace `<your project's standing invariants>` with the handful of invariants a reviewer must check on every delta, or delete the block.
+   - **Standing invariants, in one place.** Add the section below to the root `CLAUDE.md`, one line per invariant. The agents and the brief reference point to it and hold no copy, so this is the only list to fill.
+     - No `CLAUDE.md` and no `AGENTS.md`: create `CLAUDE.md` with the section.
+     - `AGENTS.md` and no `CLAUDE.md`: Claude Code reads `AGENTS.md` only while no `CLAUDE.md` exists. Either put the section in `AGENTS.md`, or create `CLAUDE.md` with `@AGENTS.md` as its first line and the section below it.
+     - `CLAUDE.md` exists: show the user the section and add it when they approve. It is their file.
+     - The Codex mirror is installed too (`DEPLOY-CODEX.md`): put the section in `AGENTS.md` only, and make `@AGENTS.md` the first line of `CLAUDE.md`, so both runtimes read one list.
+
+     ```markdown
+     ## Standing invariants
+
+     Every change must hold these. Reviewers check each one on every delta.
+
+     - **<Invariant name>.** <The rule and its owning file or helper, for example "all writes to <table> go through <helper> in <path>">.
+     ```
+
+     Typical candidates: the single choke point for a sensitive mutation, authorization boundaries, secret handling, input validation at the API edge, caching rules for per-user data, timezone and date rules, and what must never reach a log or a third party. Keep it to what must hold on EVERY change; domain detail belongs in skills. A project with no invariants yet leaves the section out, and the reviewers say so in their reports.
    - `<your typecheck>`, `<your lint>`, `<your unit tests>` in the skill: the project's real commands.
-   - `grep -rn '<your ' .claude docs/agent-knowledge` lists what is left. If Step 6b ran, the browser-testing profile's slots are expected to remain until `/devtools-test setup` fills them.
+   - `grep -rn '<your ' .claude docs/agent-knowledge` and `grep -n '<Invariant' CLAUDE.md AGENTS.md` list what is left. If Step 6b ran, the browser-testing profile's slots are expected to remain until `/devtools-test setup` fills them.
 8. **Models.** Agents ship with aliases (`model: opus`; `model: fable` for `deep-analyst`; `model: sonnet` for the optional `browser-tester`) and explicit `effort:`. To hold a tier regardless of the session's model, pin full model IDs and update `.claude/rules/agents-roster.md`, which explains the tradeoff.
 9. **Restart** the session so the new agents, skills and hook register, then smoke-test: dispatch `code-digester` on one small file and check its report ends with `CITATION_CHECK: pass`. If Step 6b ran, approve the `devtools-local` server when asked.
 10. **Later, as subsystems emerge:** add a `<prj>-<domain>-expert` per major subsystem (see Path B step 3), then restart.
@@ -73,7 +87,7 @@ README.md, LICENSE, `docs/`, `tools/` and `codex/` are not installed by this run
    - **By hand:** copy the template to `.claude/agents/<prj>-<domain>-expert.md`, fill every `<…>` placeholder, and add its Skill map row, its row in `.claude/rules/agents-roster.md` and its domain note.
 4. **Restart** so the experts register.
 5. **Digest the codebase.** Invoke `/local-workflow` with an investigation task; it fans out `code-digester` and the new experts. Apply the knowledge-note proposals they return to `docs/agent-knowledge/` yourself (agents propose; the main thread applies).
-6. **Verify.** `ls .claude/skills/local-workflow/references/playbooks .claude/agents .claude/rules docs/agent-knowledge` shows the nine playbooks, nine house agents plus each expert, four rules and the knowledge scaffold. With Step 6b done, it also shows `browser-tester.md`, `.claude/skills/devtools-test` and `.claude/skills/playwright-setup`. Then clean up.
+6. **Verify.** `ls .claude/skills/local-workflow/references/playbooks .claude/agents .claude/rules docs/agent-knowledge` shows the nine playbooks, nine house agents plus each expert, five rules and the knowledge scaffold. `grep -n '^## Standing invariants' CLAUDE.md` (or `AGENTS.md`) finds the invariants section, unless the project has none yet. With Step 6b done, it also shows `browser-tester.md`, `.claude/skills/devtools-test` and `.claude/skills/playwright-setup`. Then clean up.
 
 ---
 

@@ -158,7 +158,7 @@ VALIDATION: <your typecheck>, <your lint>, <your unit tests>
 
 ## Project cross-cuts worth naming in CONSTRAINTS (when the change touches them)
 
-List your project's invariants here once, so every writer brief can copy the ones that apply: `<your project's invariants>` — for example the helper every write to a protected column must go through, the single owner of a derived value (balances, totals, counters), the input-validation layer at each trust boundary, the shared mutation or loading hook callers must use, tenancy or ownership scoping rules, and the timezone-aware "today" helper.
+The project's invariants live once, in the `## Standing invariants` section of the root `CLAUDE.md`, and every writer loads that file at startup. Do not copy the list into a brief. In CONSTRAINTS, name only the invariants this change touches and say how they apply to it.
 
 ## Keep in sync
 

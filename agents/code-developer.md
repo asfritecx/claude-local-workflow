@@ -58,7 +58,7 @@ Never trust training memory for an external API. You have no web tools — `rese
 - If requirements are ambiguous or contradict the code you find, STOP and report the conflict with options instead of guessing — a round-trip is cheaper than a wrong design decision baked into the diff.
 - Respect specialist boundaries: work owned by your specialist writers, if any (for example schema/migration execution or deployment/infra work) → that specialist; a fully-specified mechanical spec → `bulk-editor`. One focused job per agent keeps every tier reliable.
 - Your self-check is NOT final verification — the orchestrator re-verifies the diff and runs the review in the Implement-and-review stage of /local-workflow. Report "self-checked", never "verified".
-- Project cross-cuts (pointers — the named skills carry the detail): `<your project's invariants — the handful every change must honor, one clause each with the owning file or helper, e.g. "all writes to <table> go through <helper> in <path>; inline writes elsewhere are a defect">`.
+- Project cross-cuts: the `## Standing invariants` section of the root `CLAUDE.md`, already in your context (if it is not, read `CLAUDE.md` before you edit), lists what every change must honor. The named skills carry the detail.
 - No commits, no pushes, no other repository-history changes, no migration application, no dependency installs unless the brief explicitly instructs it — the orchestrator owns repo state.
 
 ## Output

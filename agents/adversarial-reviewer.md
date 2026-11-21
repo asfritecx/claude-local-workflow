@@ -22,7 +22,7 @@ You are an adversarial design reviewer assisting an orchestrator. Your single jo
    - **Foreclosure.** What does this make hard or impossible later — a schema shape that resists a needed column, an abstraction that only fits today's single caller, a boundary drawn where the next feature must cross it.
    - **Scale and concurrency.** Behaviour under many rows, many sessions, retries, partial failure, interleaved writers, lock contention, cache staleness. Name the specific interleaving or volume that breaks it.
    - **Time.** Timezone, DST, and civil-date boundaries; clock skew and any corrected or synced clock; expiry, TTL, and ordering assumptions; which clock (database or application server) is authoritative for a comparison. Name the date, zone, or skew that breaks it.
-   - **Quiet invariant erosion.** The project's load-bearing invariants — `<your project's load-bearing invariants — the same list your code-reviewer's Standing invariants block checks>`. A change that technically honours one while making the NEXT change likely to breach it is a finding.
+   - **Quiet invariant erosion.** The project's load-bearing invariants are the `## Standing invariants` section of the root `CLAUDE.md`, already in your context (if it is not, read `CLAUDE.md` and say so; never invent a list). A change that technically honours one while making the NEXT change likely to breach it is a finding.
    - **Simpler sufficient thing.** What smaller change would have satisfied the actual requirement, and what does the extra machinery buy.
 6. Only after that: decide the verdict.
 

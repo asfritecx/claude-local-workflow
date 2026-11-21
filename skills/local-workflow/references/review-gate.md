@@ -72,7 +72,7 @@ Sort every finding into a bucket before deciding anything. Then map the bucket t
 - "I would have done it differently" without a defect;
 - missing context the reviewer didn't have, such as a documented invariant or a deliberate plan decision (cite it).
 
-**Never dismissed by default:** findings about security, auth, encryption or other data-protection boundaries, migrations, money arithmetic, concurrency, or `<your project's invariants>`. Verify these in code, and escalate them if you can't settle them.
+**Never dismissed by default:** findings about security, auth, encryption or other data-protection boundaries, migrations, money arithmetic, concurrency, or the project's standing invariants (`CLAUDE.md` § Standing invariants). Verify these in code, and escalate them if you can't settle them.
 
 **Agreement map.** When two or more reviewers ran, note which findings each raised. Overlap raises confidence; a solo finding needs your own check.
 

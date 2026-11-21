@@ -96,7 +96,7 @@ The TOMLs restrict web and MCP use by instruction only: readers and writers are 
 
 - `.agents/skills/local-workflow/SKILL.md` § Project routing: point each domain at its `AGENTS.md`, project skills and installed expert. Keep it an index, not a copy of the domain rules. A greenfield project lists only stable project-wide guidance.
 - `<your typecheck>`, `<your lint>`, `<your unit tests>` in the skill: the project's real commands.
-- `.codex/agents/code-reviewer.toml`, `adversarial-reviewer.toml` and `code-developer.toml`: replace `<your project's standing invariants>` with the handful a reviewer must check on every delta.
+- **Standing invariants, in one place.** Add a `## Standing invariants` section to the root `AGENTS.md`, one line per invariant: the handful that must hold on every change. The three agent TOMLs and the review gate point to it and hold no copy. If the project also runs Claude Code with a `CLAUDE.md`, that file starts with `@AGENTS.md` so both runtimes read the same list.
 - `grep -rn '<your ' .agents .codex docs/agent-rules docs/agent-knowledge` lists what is left. If Step 2b ran, the browser-testing profile's slots are expected to remain until `devtools-test setup` fills them.
 - **Domain experts** (existing projects): follow `references/domain-expert-template.md`, add the TOML under `.codex/agents/<prj>-<domain>-expert.toml`, and add its Project routing row, its Roster policy row and its note under `docs/agent-knowledge/domain/`.
 

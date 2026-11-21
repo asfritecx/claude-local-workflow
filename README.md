@@ -49,6 +49,7 @@ claude-local-workflow/
 ├── rules/                        → .claude/rules/
 │   ├── agents-roster.md          ← the only model/effort tier table
 │   ├── anthropic-best-practices.md ← any `.claude/` change reads the current Anthropic docs page first (Claude-only, no Codex twin)
+│   ├── claude-md.md              ← keeps `CLAUDE.md` short: a section over 20 lines moves to a skill, rule, agent or hook (Claude-only, no Codex twin)
 │   ├── worktree-agent-dispatch.md
 │   └── writer-brief-crib-digests.md
 ├── knowledge/                    → docs/agent-knowledge/ (INDEX + research/engineering/domain)
@@ -130,7 +131,7 @@ Everything project-specific is a `<placeholder>`. `grep -rn '<your ' .claude doc
 
 1. **The Skill map** in `SKILL.md`: pair each domain with the project skills a stream should receive, and with its domain expert.
 2. **Domain experts:** one read-only `<prj>-<domain>-expert` per major subsystem (`<prj>` is a short project prefix such as `shop`, `api` or `app`). Dispatch `localworkflow-sync` to draft one, or fill `references/domain-expert-template.md` by hand.
-3. **`code-reviewer` invariants:** the handful of project invariants a reviewer must check on every delta.
+3. **Standing invariants:** one `## Standing invariants` section in the root `CLAUDE.md` (`AGENTS.md` for Codex), one line each. The agents point to it and hold no copy.
 4. **Checks:** `<your typecheck>`, `<your lint>`, `<your unit tests>`.
 5. **Pre-commit gate** (optional): if your project has one, commits go through it. The workflow never commits or pushes unless the user asks.
 

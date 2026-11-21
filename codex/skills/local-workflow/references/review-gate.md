@@ -4,7 +4,7 @@ Run review after each code-changing wave once the implementing thread has inspec
 
 ## Reviewers
 
-- `code-reviewer` finds correctness defects, security problems, regressions, missing tests, and breaches of the project's standing invariants (`<your project's standing invariants>`).
+- `code-reviewer` finds correctness defects, security problems, regressions, missing tests, and breaches of the project's standing invariants (the `## Standing invariants` section of the root `AGENTS.md`).
 - `adversarial-reviewer` challenges a material design or implementation approach. Dispatch it for a design choice, a schema change, a security-sensitive path, or a concurrency or caching boundary, or when the user asks to challenge the approach. Give it one or two task-specific questions; do not bias it with the first reviewer's conclusions.
 
 When both apply, spawn them as independent bounded tasks with non-overlapping objectives. Use `fork_turns: "none"` and a self-contained brief for each profile-pinned reviewer, or a deliberately bounded positive value when limited context is necessary. Each reviewer has a configured read-only default and a behavioral contract not to edit; it should derive the delta from git, read the relevant project skills and explicit rules, and return severity-ranked findings with file references and concrete failure scenarios.
@@ -39,7 +39,7 @@ The main thread verifies every finding against the code, then sorts it into a bu
 - "I would have done it differently";
 - missing context the reviewer didn't have.
 
-**Never dismissed by default:** findings about security, auth, encryption or other data-protection boundaries, migrations, money arithmetic, concurrency, or `<your project's invariants>`.
+**Never dismissed by default:** findings about security, auth, encryption or other data-protection boundaries, migrations, money arithmetic, concurrency, or the project's standing invariants.
 
 **Agreement map.** When two or more reviewers ran, note the overlap. A finding only one reviewer raised needs your own check.
 
