@@ -4,6 +4,8 @@
 
 Load this when you're about to dispatch `code-developer`. The routing decision (is this even a `code-developer` job?) stays in `SKILL.md`. The skeleton below is the writer form of `references/brief-contract.md`: CONTEXT and DIGESTED FINDINGS fill GOAL and CONTEXT, TARGET FILES and SCOPE fill SCOPE, VALIDATION fills VERIFY, HYGIENE fills FORBIDDEN, and RETURN fills REPORT. ACCEPTANCE, TIMEBOX and STANDING are required fields here too.
 
+Contents: The writer test · The skeleton · Fill-in guidance · Don't restate its workflow · What comes back · Reuse the warm reader · Phase briefs · Worked example · Project cross-cuts worth naming · Keep in sync.
+
 ## The writer test (confirm before you fill anything in)
 
 Does *applying* the change require any decision — design, wording, API choice, where the logic goes? **Yes → `code-developer`.** **No → `bulk-editor`** with a verbatim old→new spec. If you find yourself writing exact replacement strings into the brief below, you've specified it fully: send it to `bulk-editor`, which has no decisions to make. Use one of your specialist writers instead, if any, when the work is primarily in its surface (for example schema/migrations, AI features, UI styling, or deployment infrastructure).

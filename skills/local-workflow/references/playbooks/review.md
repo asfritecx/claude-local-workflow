@@ -2,6 +2,8 @@
 
 **Role:** you own the verdict, not the fixes. The user asked for a judgment on existing work, such as a branch, a diff, a PR or a design.
 
+**Kickoff:** give the plain summary and start. Stop to ask only when the request reads two ways (`references/kickoff.md`).
+
 ## Steps (copy into todos; mark any you skip `skip: <reason>`)
 
 1. **State the intent.**
@@ -16,13 +18,15 @@
    Brief each one independently, with no author rationale and no other reviewer's findings.
 4. **Verify every finding in code yourself.**
 5. **Triage** into Act on / Consider / Noted / Dismissed, apply the filters, and build the agreement map (`references/review-gate.md`).
-6. **Deliver the verdict.** Fix things only if the user asks. If they do, switch to the bug-fix or feature playbook for the fixes.
+6. **Dispose of knowledge proposals** the panel returned: validate each, then apply, reject or defer it (`references/knowledge-proposals.md`). Reviewers' reports usually end with `none`; check that they did.
+7. **Deliver the verdict.** Fix things only if the user asks. If they do, switch to the bug-fix or feature playbook for the fixes.
 
 ## Done when
 
 - Every finding has a bucket, a disposition, a reason and a Raised-by entry.
 - Dismissed items are listed.
 - The verdict names the tree state it covers.
+- Every knowledge proposal is applied, rejected or deferred with a reason.
 
 ## Reply shape
 
@@ -31,3 +35,5 @@
 - **Dismissed**, with the filter for each.
 - **Agreement map.**
 - **Tree state reviewed.**
+- **Knowledge proposals**, each with its disposition, or `none received`.
+- **New glossary entries**, in one plain line, or `none`.

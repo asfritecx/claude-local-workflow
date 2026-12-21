@@ -6,6 +6,12 @@ Classify the task, pick one playbook, and copy its steps into the plan. Mark any
 
 The Claude twin keeps one file per playbook, under `.claude/skills/local-workflow/references/playbooks/`.
 
+Contents: Investigation · Bug fix · Feature · Refactor · Review · Multi-phase · Autonomous run · Session pickup and pause · Docs, skills, rules and agents.
+
+**Every playbook starts with the kickoff** (`kickoff.md`), which picks the route as its third step. Feature, bug fix, multi-phase and autonomous run wait for the user's OK on the plain summary and save the kickoff record as `kickoff.md` in the run folder (a feature or bug fix opens `docs/runs/<YYYY-MM-DD-slug>/` for it alone); an autonomous run asks every question first, because nothing can be asked once it is unattended. Investigation, review, refactor and docs work give the plain summary and start, stopping to ask only when the request reads two ways. The Direct route says in one plain line what it will do. A pickup runs no kickoff and re-reads the run's `kickoff.md`.
+
+**Every playbook ends with the knowledge-proposals step.** Copy it into the plan as the last step before the reply: file the agents' proposals in `docs/agent-knowledge/PROPOSALS.md`, validate each, then apply, reject or defer it, and list every disposition in the reply (`knowledge-proposals.md`). In multi-phase runs, do it at each phase close and again at closeout. At a pickup, read the inbox first; at a pause, leave the remainder deferred with a reason.
+
 ## Investigation
 
 **You own the explanation. Nothing is edited.**
@@ -83,6 +89,7 @@ The Claude twin keeps one file per playbook, under `.claude/skills/local-workflo
 1. Open `docs/runs/<YYYY-MM-DD-slug>/` with:
    - `README.md`, whose state table is the one home for status;
    - `standing-orders.md`;
+   - `kickoff.md`, the kickoff record;
    - `decisions.tsv`.
 2. Write each phase with these parts:
    - an outcome;
@@ -124,7 +131,7 @@ The Claude twin keeps one file per playbook, under `.claude/skills/local-workflo
 
 1. Write the exit predicate as a command. A duration is only a budget.
 2. Work in an isolated worktree.
-3. Open a run folder with `standing-orders.md` and `decisions.tsv`, and keep the trail there.
+3. Open a run folder with `kickoff.md`, `standing-orders.md` and `decisions.tsv`, and keep the trail there.
 4. Each iteration makes one change, runs one check and adds one trail row.
 5. Never relax the predicate by weakening tests, disabling lint rules or skipping checks.
 6. A plateau is not a stop: change the approach.
@@ -136,7 +143,7 @@ The Claude twin keeps one file per playbook, under `.claude/skills/local-workflo
 
 **To pick up:**
 1. Find the run folder.
-2. Read the README state table, `standing-orders.md` and the `decisions.tsv` tail.
+2. Read the README state table, `kickoff.md` when the run has one, `standing-orders.md` and the `decisions.tsv` tail.
 3. Compare them with `git status` and `git diff`.
 4. Re-verify inherited claims before building on them.
 5. State the next move.

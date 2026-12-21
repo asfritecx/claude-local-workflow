@@ -8,6 +8,17 @@ user-invocable: true
 
 The main thread owns scope, decisions, integration and the final answer. It may do straightforward reads and edits itself. Delegate bounded, independent work when parallel reading or a specialist materially improves the result, never just to satisfy a workflow shape.
 
+## Kick off first
+
+Don't assume the user is a software engineer. Start every new task with the kickoff in `references/kickoff.md`; it picks the route as its third step:
+
+- Read the glossary, `docs/agent-knowledge/glossary.md` and the area files it lists, and turn the request into this project's exact terms.
+- Tell the user in plain language what you understood, and ask only what the code can't answer.
+- Wait for their OK on a feature, a bug fix, a multi-phase run or an autonomous run. On any other route, start: a Direct job gets one plain line, and a session pickup re-reads the run's `kickoff.md` instead.
+- Add every term you learn to the glossary, without asking.
+
+Exact terms go in the kickoff record and the briefs. Replies to the user stay in everyday words for the whole run.
+
 ## Route first
 
 Classify the task, pick one playbook, and copy its steps into the todo list verbatim. Mark any step you skip `skip: <reason>`, so the skip stays visible. When the user says "new task" or the work changes kind, route again.
@@ -30,7 +41,7 @@ Principles fire on triggers, such as the second failed fix or adding structure. 
 Always:
 - Check the branch (your project's branch notes in CLAUDE.md, if any).
 - Preserve unrelated work already in the tree.
-- Ask the user only about a material choice, a destructive action, an external mutation or expanded authority.
+- After the kickoff, ask the user only about a material choice, a destructive action, an external mutation or expanded authority.
 - Settle an observable fact with a quick experiment instead of asking.
 
 ## Contracts
@@ -47,7 +58,9 @@ Always:
   - Triage findings into Act on / Consider / Noted / Dismissed. Record confirmed / rejected / deferred with a reason and who raised it, and bind the verdict to the tree state.
 - **Knowledge:**
   - `docs/agent-knowledge/INDEX.md` routes to advisory notes; re-verify them in code.
-  - Readers propose note updates, and the main thread or an assigned writer applies them.
+  - Agents propose note updates; they never write notes. A hook files each proposal in `docs/agent-knowledge/PROPOSALS.md`.
+  - You must validate every proposal and apply, reject or defer it with a reason, then report each in the finish (`references/knowledge-proposals.md`). Never let one lapse with the conversation.
+  - `docs/agent-knowledge/glossary.md` is the project's vocabulary, and the one note you write as you go (`references/kickoff.md` § Growing the glossary). Agents propose its entries like any other. `scripts/check-glossary.py` checks that every path and name an entry cites still exists.
   - External or current facts go only to `research-specialist`, which checks `docs/agent-knowledge/research/` first. Pre-warm research before a writer touches an external library, because writers can't web-search.
 
 ## Skill map: pick the relevant skills per stream
@@ -103,7 +116,8 @@ Model and effort tiers live only in `.claude/rules/agents-roster.md`.
   - Prefer a runnable check over prose.
   - Read-only reports must use plain relative `path:line` citations. Treat anything else as malformed evidence to correct or verify independently.
 - **Keep guidance current after a change lands.**
-  - Audit the touched skills and rules: the owning `<prj>-<domain>-expert` for a single domain, or `skill-auditor` for a cross-domain change (`references/skill-staleness-audit.md`).
+  - Audit the touched skills, rules and knowledge notes: the owning `<prj>-<domain>-expert` for a single domain, or `skill-auditor` for a cross-domain change (`references/skill-staleness-audit.md`).
+  - Clear the knowledge-proposals inbox: validate each entry, then apply, reject or defer it (`references/knowledge-proposals.md`). Do this after the review gate, since fixes can falsify a proposal.
   - When a confirmed defect exposes a durable invariant, prefer a mechanism over prose, then consider a rule (`references/rule-capture.md`).
 
 ## Finish: the reply contract
@@ -117,8 +131,10 @@ Model and effort tiers live only in `.claude/rules/agents-roster.md`.
   - what was not verified, and why;
   - residual risks;
   - deferred work;
+  - knowledge proposals: each one with its disposition and reason, or `none received`;
+  - new glossary entries, named in one plain line, or `none`;
   - an account of every dispatched agent.
-- **Style.** Write plain sentences, not symbol-speak. "No" and "not verified" are acceptable answers. Never claim verification you didn't perform.
+- **Style.** Write plain sentences in everyday words, not symbol-speak (`references/kickoff.md` § Writing to the user). "No" and "not verified" are acceptable answers. Never claim verification you didn't perform.
 
 ## When NOT to use
 
@@ -140,9 +156,11 @@ Skip the fan-out for single-fact lookups, a one-line edit, or anything answerabl
 - **`references/review-gate.md`** and **`references/dispatching-code-developer.md`:** re-check when the matching agent's `## When invoked` or `## Output` changes.
 - **The playbooks, `references/brief-contract.md` and `references/principles.md`:** re-check when the router table, a brief field or a principle name changes. The playbooks cite principles by name.
 - **`references/skill-staleness-audit.md`:** re-check when the Skill map, the domain-expert pattern or `skill-auditor`'s Output changes.
+- **Kickoff and glossary:** `references/kickoff.md`, the "Kick off first" section above, the **Kickoff** line at the top of each playbook, the glossary lines in `references/brief-contract.md`, `references/knowledge-proposals.md`, `references/skill-staleness-audit.md` and `house-agent-contract`, and `docs/agent-knowledge/glossary.md` with its area files and its row in `docs/agent-knowledge/INDEX.md` move together. `scripts/check-glossary.py` has an identical copy in the Codex skill, if that is installed. Re-check the gate table in `references/kickoff.md` when the router table changes.
 - **`references/rule-capture.md`:** re-check when the rule shape or the `docs/agent-rules/` mirror convention changes.
 - **Skill map:** keep it curated as skills are added, renamed or removed. Never copy skill descriptions into it.
 - **Codex mirror** (if installed): `.agents/skills/local-workflow/`, `.codex/agents/*.toml` and `docs/agent-rules/`.
   - Mirror shared facts only: roles, boundaries, invariants and paths.
   - Never mirror model or effort tiers; they diverge on purpose.
 - **`docs/agent-knowledge/INDEX.md`:** re-check the domain-note routing when a `<prj>-<domain>-expert` is added, renamed or rescoped.
+- **Knowledge-proposal capture:** `.claude/hooks/knowledge-proposal-capture.{sh,py}`, `.claude/hooks/proposals-pending.sh`, their three hook entries in `.claude/settings.json`, `docs/agent-knowledge/PROPOSALS.md` and `references/knowledge-proposals.md` move together. Re-check them when a closing section name in `house-agent-contract` or an agent's `## Output` changes, and run `python3 .claude/hooks/run-capture-tests.py`. After a hook edit, smoke-test the hook, and restart if the old behavior persists.

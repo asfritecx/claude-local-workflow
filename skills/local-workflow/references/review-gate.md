@@ -7,6 +7,8 @@ Independent verification for code-changing waves, driven by two house agents dis
 
 Both are read-only readers with restricted direct tools: neither has Write or Edit, and their contracts forbid changes. They still have Bash, so a file write is prevented by instruction, not by construction. Each report ends with PROPOSED KNOWLEDGE UPDATES (usually `none`); apply any you accept to `docs/agent-knowledge/` yourself or through an assigned writer.
 
+Contents: How to dispatch · Model-diverse second opinion · Review scope, from git state · Triage, then disposition · Verdict binding · When to run which · Keep in sync.
+
 ## How to dispatch
 
 Run the gate after you have inspected the delta and completed proportionate checks. When both reviewers run for the same delta they are INDEPENDENT of each other and go in ONE message so they run concurrently. Never brief `adversarial-reviewer` with `code-reviewer`'s conclusions.

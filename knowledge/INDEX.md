@@ -6,8 +6,11 @@ Knowledge is advisory. Treat historical project notes as leads, verify them agai
 
 Readers and specialist agents may propose corrections or new notes. Only the main thread or a writer with explicit ownership applies them. Keep source provenance, remove secrets and sensitive data values, and avoid copying implementation logs or current-state inventories into this layer.
 
+Proposals are filed in [PROPOSALS.md](PROPOSALS.md), the inbox. Claude's SubagentStop hook fills it automatically; in Codex, add the entry by hand. Every entry is validated and then applied, rejected or deferred before a run finishes (`references/knowledge-proposals.md` in the local-workflow skill). A non-empty inbox is pending work, not knowledge: do not route to it for facts.
+
 ## Topics
 
+- [Glossary](glossary.md) — the project's vocabulary: its own names, general engineering terms, the user's everyday wording matched to the proper term, and easily confused pairs. The index and the Phrasebook are in `glossary.md`; each area's terms are in a file under `glossary/`. Read at every local-workflow kickoff. It is the one note the main thread writes as it goes; agents still propose.
 - [Engineering](engineering/README.md) — reusable implementation lessons: `<your typing/test-narrowing notes>`, `<your integration-harness notes>`, `<your implementation shortcuts>`.
 - [Domain](domain/README.md) — investigation leads per area of the project: `<your domain areas>`.
 - [External research](research/README.md) — versioned, dated findings about external libraries and runtimes: `<your libraries>`, plus Claude Code subagent/model configuration.

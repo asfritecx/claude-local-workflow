@@ -2,6 +2,10 @@
 
 **Role:** you own the plan and the verdicts, never the code. Writers land each phase. You sequence the phases, verify each one, and carry facts forward. A phase is an integration checkpoint, not an automatic commit or approval boundary. This file is the single source for the phased protocol.
 
+**Kickoff:** this route waits for the user's OK on the plain summary and saves the kickoff record (`references/kickoff.md`). The record goes in the run folder.
+
+Contents: Entry criteria · Steps · Phase spec · Per-phase cycle · `decisions.tsv` · Testing bar · Done when · Reply shape.
+
 ## Entry criteria
 
 Use phases when a code-authoring change meets ANY of these:
@@ -18,6 +22,7 @@ Below that bar, use `references/playbooks/feature.md` or `references/playbooks/b
 1. **Open the run folder** at `docs/runs/<YYYY-MM-DD-slug>/`. It holds:
    - `README.md` with a state table, which is the one home for status;
    - `standing-orders.md` (`references/brief-contract.md` § Standing orders);
+   - `kickoff.md`, the kickoff record;
    - `decisions.tsv` (see below);
    - the plan, when one is written.
 2. **Present the phase list**, with a name and a one-line scope for each, and proceed.
@@ -29,6 +34,7 @@ Below that bar, use `references/playbooks/feature.md` or `references/playbooks/b
 5. **Run the per-phase cycle** (see below) for each phase. Add a row to `decisions.tsv` at each decision point, and update the README state table.
 6. **Close out:**
    - Run the docs staleness audit and rule capture once, over the whole accumulated change.
+   - Clear the knowledge-proposals inbox: every entry applied, rejected or deferred with a reason.
    - Run the reflect pass (`references/rule-capture.md` § Reflect pass).
    - Write the finish report.
 
@@ -62,7 +68,8 @@ No placeholders. That means no "TBD", no "add appropriate error handling" withou
 4. Run the review gate on the phase delta (`references/review-gate.md`).
    - Triage and record the dispositions with Raised-by.
    - Bind the verdict to the phase's tree state.
-5. Fix confirmed in-scope findings, recheck, and re-review when a fix changes behavior. Then advance.
+5. Fix confirmed in-scope findings, recheck, and re-review when a fix changes behavior.
+6. Dispose of the phase's knowledge proposals: validate each, then apply, reject or defer it (`references/knowledge-proposals.md`). A deferred one carries to closeout. Add a `decisions.tsv` row, then advance.
 
 Parallelize inside a phase only when tasks are independent and write ownership doesn't overlap (`references/principles.md`: separate-before-serializing-shared-state). You integrate the results and carry facts learned in earlier phases into later briefs.
 
@@ -96,6 +103,7 @@ A phase with genuinely no testable surface, such as pure CSS, says so in its spe
 
 - Every phase is verified and reviewed, with bound verdicts.
 - The README state table is current.
+- Every knowledge proposal is applied, rejected or deferred with a reason.
 - The reflect proposals have gone to the user.
 
 ## Reply shape
@@ -103,6 +111,8 @@ A phase with genuinely no testable surface, such as pure CSS, says so in its spe
 - **Outcome.**
 - **Phase table:** phase, files, checks with verification level, and review dispositions.
 - **Deferred findings.**
+- **Knowledge proposals**, each with its disposition, or `none received`.
+- **New glossary entries**, in one plain line, or `none`.
 - **Reflect proposals** (Accepted / Rejected / Backlog), awaiting approval.
 - **Not verified.**
 - **Agent accounting.**

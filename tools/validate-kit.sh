@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Hermetic validation of the kit's optional browser layer.
+# Hermetic validation of the kit: the base layer's inbox and glossary chains, and the optional browser layer.
 # Usage: bash tools/validate-kit.sh [--e2e] [--no-guard] [--no-mutations] [--only CHECK ...]
 # Needs python3 (and jq for the install-command and guard checks). Reads the kit; never writes to it.
 set -u

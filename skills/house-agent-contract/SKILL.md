@@ -40,13 +40,15 @@ Label every load-bearing claim:
 ## Knowledge proposals
 
 - `docs/agent-knowledge/` notes are advisory leads, never ground truth. Re-verify them in code before repeating a load-bearing claim.
-- You never write a note. When you learn a durable lesson, or find a note wrong, return a **PROPOSED KNOWLEDGE UPDATE** with three parts:
+- You never write a note. When you learn a durable lesson, or find a note wrong, return **PROPOSED KNOWLEDGE UPDATES** with three parts per proposal:
   - the target note path;
   - the exact text to add or replace;
   - the evidence (`path:line` from this session).
 
-  The main thread, or a writer with explicit ownership, applies it.
+  The main thread, or a writer with explicit ownership, applies it after validating it.
+- **Make each proposal self-contained.** A hook (`.claude/hooks/knowledge-proposal-capture.sh`) files this section on its own in `docs/agent-knowledge/PROPOSALS.md`, so restate the target, the exact text and the evidence inside it. Never write "see above", "L1 and L2 above" or a finding ID: a proposal that points back into the report cannot be validated.
 - Propose only deltas. Don't restate what a skill, the docs or the code already record. One lesson per proposal; prefer correcting an existing note over adding a duplicate.
+- A project term or a confusable pair that you had to work out, and that the glossary lacks (`docs/agent-knowledge/glossary.md` and the area files it lists), is a delta. Propose it as one line in the shape that file's header gives, and name the area file it belongs in.
 - NEVER include secrets, PII or `<your project's sensitive data classes>`.
 
 ## Report
@@ -54,7 +56,7 @@ Label every load-bearing claim:
 - **Your final message is the report.** It is read by an orchestrator, not a person, so make it structured and self-contained, not chatty.
 - **Structure.** Return every numbered deliverable the brief asked for, in order. End with, in this order:
   - **NOT COVERED** (or `none`);
-  - **PROPOSED KNOWLEDGE UPDATES** (or `none`);
+  - **PROPOSED KNOWLEDGE UPDATES** (or `none`), as a line of its own with this exact label. Write `none` rather than omit it; a missing section reads as a malformed report;
   - the `CITATION_CHECK` line.
 - **Status.** A verifier task (check, smoke test, audit) states `PASS`, `ISSUES` or `BLOCKED`, each with evidence. A check that couldn't run is `BLOCKED`, never `PASS`.
 

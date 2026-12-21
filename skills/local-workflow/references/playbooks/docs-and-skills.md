@@ -2,6 +2,8 @@
 
 **Role:** you own reader load. Every line in a skill, rule or agent body is context some future session pays for, so keep only prose that changes a decision.
 
+**Kickoff:** give the plain summary and start. Stop to ask only when the request reads two ways (`references/kickoff.md`).
+
 ## Steps (copy into todos; mark any you skip `skip: <reason>`)
 
 1. **Find the owner.** Work out which file owns the fact and change it there. Point to paths rather than restating them elsewhere.
@@ -23,7 +25,8 @@
    - `skill-auditor` for skills and rules.
    - `localworkflow-sync` for the workflow and agent layer, including the Codex mirror (if installed).
    - The matching `<prj>-<domain>-expert` for a single-domain skill, if one exists.
-7. **Agent or hook changes need a restart.** Agent definitions have been observed not to hot-reload, and hook reload is unverified (`.claude/rules/agents-roster.md` § Reload caveat). Restart, then smoke-test.
+7. **Dispose of knowledge proposals** from the auditors and experts: validate each, then apply, reject or defer it (`references/knowledge-proposals.md`).
+8. **Agent or hook changes need a restart.** Agent definitions have been observed not to hot-reload, and hook reload is unverified (`.claude/rules/agents-roster.md` § Reload caveat). Restart, then smoke-test.
 
 If a skill misbehaves mid-task, note it and fix it as its own change after the current task, not in the middle of it.
 
@@ -32,6 +35,7 @@ If a skill misbehaves mid-task, note it and fix it as its own change after the c
 - Links and frontmatter check out.
 - The twin is written.
 - The audit is clean or its findings are dispositioned.
+- Every knowledge proposal is applied, rejected or deferred with a reason.
 - A smoke test has run after the restart, for agent changes.
 
 ## Reply shape
@@ -41,3 +45,5 @@ If a skill misbehaves mid-task, note it and fix it as its own change after the c
 - **Twin status.**
 - **Audit result.**
 - **Restart and smoke-test status.**
+- **Knowledge proposals**, each with its disposition, or `none received`.
+- **New glossary entries**, in one plain line, or `none`.

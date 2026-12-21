@@ -37,7 +37,7 @@ To change a tier, edit this table and add a dated entry to your history note. Do
   - Residual gap: `Bash` can still reach `curl` and any doc-fetch CLI. That limit is enforced by instructions only.
 - **`research-specialist`** is the only web tier. Its `disallowedTools` is `Write, Edit, NotebookEdit, Agent`, and it keeps its web tools. It is cache-first at `docs/agent-knowledge/research/` and propose-only. Your web-research skill/MCP, if any, may be user-global (`~/.claude/skills/`), so fresh clones and Codex don't see it.
 - **Writers** (`code-developer`, `bulk-editor`, and your specialist writers, if any) pin a `tools:` allowlist with no web tools. On a research gap the authoring writers stop with `NEEDS_CONTEXT`; `bulk-editor` makes no API decisions and STOPs on any spec mismatch.
-- **No per-agent memory.** Durable knowledge lives in `docs/agent-knowledge/`. Readers and specialists propose updates. Only a writer with explicit ownership, or the main thread, applies them.
+- **No per-agent memory.** Durable knowledge lives in `docs/agent-knowledge/`. Readers and specialists propose updates. Only a writer with explicit ownership, or the main thread, applies them. A `SubagentStop` hook files each proposal in `docs/agent-knowledge/PROPOSALS.md`, and the main thread validates and disposes of every entry (`.claude/skills/local-workflow/references/knowledge-proposals.md`).
 
 ## Same-pass update list
 

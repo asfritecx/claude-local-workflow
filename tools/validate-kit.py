@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hermetic validation of the kit's optional browser layer.
+"""Hermetic validation of the kit: the base layer's inbox and glossary chains, and the optional browser layer.
 
 Run through tools/validate-kit.sh. Reads the kit and never writes to it: every
 mutation and install simulation runs on a copy under a trapped temp directory.
@@ -198,7 +198,8 @@ def all_browser_text_files(kit):
 # ---------------------------------------------------------------- checks
 
 def check_json(kit, f):
-    for r in ["browser/mcp/mcp.json.snippet", "browser/mcp/settings-snippet.json", "hooks/settings-snippet.json"]:
+    for r in ["browser/mcp/mcp.json.snippet", "browser/mcp/settings-snippet.json", "hooks/settings-snippet.json",
+              "hooks/proposals-settings-snippet.json"]:
         try:
             json.loads(read(kit / r))
         except Exception as e:  # noqa: BLE001
@@ -761,6 +762,77 @@ def check_guard(kit, f):
         f.fail("guard", f"hooks/run-guard-tests.sh did not end fail=0: {last!r}")
 
 
+def check_capture(kit, f):
+    r = subprocess.run([sys.executable, "hooks/run-capture-tests.py"], cwd=kit, capture_output=True, text=True, timeout=600)
+    last = (r.stdout.strip().splitlines() or [""])[-1]
+    if r.returncode != 0 or last != "all capture cases passed":
+        f.fail("capture", f"hooks/run-capture-tests.py did not pass: {last!r}")
+
+
+# event -> (matcher, the hook script its one command runs)
+PROPOSAL_HOOKS = {
+    "SubagentStop": (None, "knowledge-proposal-capture.sh"),
+    "PostToolUse": ("SubagentHandback", "knowledge-proposal-capture.sh"),
+    "SessionStart": (None, "proposals-pending.sh"),
+}
+
+
+def check_proposals(kit, f):
+    """The inbox chain: the hook's header, the shipped inbox file, the settings snippet and the procedure agree."""
+    m = re.search(r'HEADER = """(.*?)"""', read(kit / "hooks/knowledge-proposal-capture.py"), re.S)
+    if not m or read(kit / "knowledge/PROPOSALS.md") != m.group(1).rstrip("\n") + "\n":
+        f.fail("proposals", "knowledge/PROPOSALS.md is not the header the capture hook writes")
+    for name in ("skills/local-workflow/references/knowledge-proposals.md", "codex/skills/local-workflow/references/knowledge-proposals.md"):
+        if not (kit / name).is_file():
+            f.fail("proposals", f"{name} is missing")
+    try:
+        hooks = json.loads(read(kit / "hooks/proposals-settings-snippet.json")).get("hooks", {})
+    except Exception:  # noqa: BLE001  the json check reports the parse error
+        return
+    if set(hooks) != set(PROPOSAL_HOOKS):
+        f.fail("proposals", f"the proposals snippet registers {sorted(hooks)}, expected {sorted(PROPOSAL_HOOKS)}")
+    for event, (matcher, script) in PROPOSAL_HOOKS.items():
+        entries = hooks.get(event) or []
+        cmds = [h.get("command", "") for e in entries for h in e.get("hooks", [])]
+        if len(entries) != 1 or entries[0].get("matcher") != matcher or len(cmds) != 1 or not cmds[0].endswith(f'/.claude/hooks/{script}"'):
+            f.fail("proposals", f"the proposals snippet needs one {event} entry (matcher {matcher!r}) that runs {script}")
+        if not (kit / "hooks" / script).is_file():
+            f.fail("proposals", f"hooks/{script} is missing")
+
+
+def check_glossary(kit, f):
+    """The kickoff chain: both skills carry it, and the seed glossary resolves in a trial install of each runtime."""
+    a = kit / "skills/local-workflow/scripts/check-glossary.py"
+    b = kit / "codex/skills/local-workflow/scripts/check-glossary.py"
+    if not a.is_file() or not b.is_file() or read(a) != read(b):
+        f.fail("glossary", "check-glossary.py must sit in both skills, with the same content")
+        return
+    for p in sorted((kit / "skills/local-workflow/references/playbooks").glob("*.md")):
+        if not re.search(r"(?m)^\*\*Kickoff:\*\* ", read(p)):
+            f.fail("glossary", f"{rel(kit, p)} has no **Kickoff:** line")
+    for skill in ("skills/local-workflow", "codex/skills/local-workflow"):
+        if not (kit / skill / "references/kickoff.md").is_file() or "references/kickoff.md" not in read(kit / skill / "SKILL.md"):
+            f.fail("glossary", f"{skill}: SKILL.md must point at references/kickoff.md, and the file must exist")
+    # Each layout maps kit folders to where they install; the links keep the kit read-only.
+    layouts = {
+        "Claude": [(".claude/skills", "skills"), (".claude/rules", "rules"), ("docs/agent-knowledge", "knowledge")],
+        "Codex-only": [(".agents/skills/local-workflow", "codex/skills/local-workflow"), ("docs/agent-rules", "codex/agent-rules"),
+                       ("docs/agent-knowledge/glossary.md", "knowledge/glossary.md"),
+                       ("docs/agent-knowledge/PROPOSALS.md", "knowledge/PROPOSALS.md"),
+                       ("docs/agent-knowledge/glossary/workflow.md", "codex/glossary/workflow.md")],
+    }
+    for name, links in layouts.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            for dst, src in links:
+                d = Path(tmp) / dst
+                d.parent.mkdir(parents=True, exist_ok=True)
+                os.symlink(kit / src, d)
+            r = subprocess.run([sys.executable, str(a), tmp], capture_output=True, text=True, timeout=120)
+            if r.returncode != 0:
+                found = [ln.strip() for ln in r.stdout.splitlines() if ln.startswith("  ")][:3] or [r.stdout.strip()[-200:] or r.stderr.strip()[-200:]]
+                f.fail("glossary", f"{name} trial install: the glossary checker reports {found}")
+
+
 def check_merge_commands(kit, f):
     """Run the exact jq commands DEPLOY.md gives, on fixtures, and check the results."""
     if shutil.which("jq") is None:
@@ -895,14 +967,15 @@ CHECKS = [
     ("install-edits", check_install_edits), ("tokens", check_tokens), ("templates", check_templates),
     ("forbidden", check_forbidden),
     ("kit-paths", check_kit_paths), ("readme", check_readme), ("deploy-paths", check_deploy_paths),
-    ("roster", check_roster),
+    ("roster", check_roster), ("proposals", check_proposals), ("glossary", check_glossary),
 ]
-SLOW = [("merge-commands", check_merge_commands), ("guard", check_guard)]
+SLOW = [("merge-commands", check_merge_commands), ("guard", check_guard), ("capture", check_capture)]
 
 
-def run_checks(kit, slow=False, only=None, guard=True):
+def run_checks(kit, slow=False, only=None, guard=True, capture=True):
     f = Findings()
-    todo = list(CHECKS) + ([c for c in SLOW if guard or c[0] != "guard"] if slow else [])
+    skip = ({"guard"} if not guard else set()) | ({"capture"} if not capture else set())
+    todo = list(CHECKS) + ([c for c in SLOW if c[0] not in skip] if slow else [])
     for name, fn in todo:
         if only and name not in only:
             continue
@@ -952,7 +1025,15 @@ def mutations():
     snip = "browser/mcp/mcp.json.snippet"
     agent = "browser/agents/browser-tester.md"
     skill = "browser/skills/devtools-test/SKILL.md"
+    wf = "knowledge/glossary/workflow.md"
     return [
+        ("inbox file drifts from the hook's header", "proposals", lambda k: _append(k / "knowledge/PROPOSALS.md", "\nextra\n")),
+        ("proposals snippet loses the hand-back matcher", "proposals", lambda k: _sub(k / "hooks/proposals-settings-snippet.json", '"matcher": "SubagentHandback"', '"matcher": "Agent"')),
+        ("proposals snippet loses the session-start count", "proposals", lambda k: _sub(k / "hooks/proposals-settings-snippet.json", "proposals-pending.sh", "proposals-count.sh")),
+        ("seed glossary cites a missing file", "glossary", lambda k: _sub(k / wf, "references/review-gate.md", "references/review-gates.md")),
+        ("Codex seed glossary cites a Claude path", "glossary", lambda k: _sub_all(k / "codex/glossary/workflow.md", "docs/agent-rules/agents-roster.md", ".claude/rules/agents-roster.md")),
+        ("playbook loses its Kickoff line", "glossary", lambda k: _sub(k / "skills/local-workflow/references/playbooks/feature.md", "**Kickoff:** ", "**Kick-off:** ")),
+        ("glossary checker copies drift", "glossary", lambda k: _append(k / "codex/skills/local-workflow/scripts/check-glossary.py", "\n# drift\n")),
         ("broken JSON", "json", lambda k: _sub(k / snip, '"mcpServers"', '"mcpServers",,')),
         ("dropped about:blank escape", "mcp-allowlist", lambda k: _sub(k / snip, "about\\\\:blank", "about:blank")),
         ("second MCP server", "mcp-single", lambda k: _sub(k / snip, '"devtools-local": {', '"other": {"command": "x"}, "devtools-local": {')),
@@ -1017,7 +1098,7 @@ def run_mutations(kit, f):
             dst = Path(tmp) / name
             shutil.copytree(kit, dst, ignore=shutil.ignore_patterns(".git", "tools", "node_modules", ".DS_Store"))
             return dst
-        base = run_checks(fresh("baseline"), slow=True, guard=False)
+        base = run_checks(fresh("baseline"), slow=True, guard=False, capture=False)
         if base.failed:
             f.fail("mutations", f"the pristine copy fails its own checks: {base.failed[:3]}")
             return
@@ -1033,7 +1114,7 @@ def run_mutations(kit, f):
                 # A mutation whose anchor is gone, or that cannot be applied, must fail loudly, not crash the run.
                 f.fail("mutations", f"{name}: could not be applied: {e}")
                 continue
-            got = run_checks(k, slow=True, guard=False)
+            got = run_checks(k, slow=True, guard=False, capture=False)
             hit = got.failed_checks()
             if expect not in hit:
                 f.fail("mutations", f"{name}: expected a {expect!r} failure, got {sorted(hit) or 'none'}")

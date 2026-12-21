@@ -7,6 +7,17 @@ description: Coordinate substantial research, debugging, implementation, review,
 
 Keep the main thread responsible for scope, decisions, integration, and the final answer. Use subagents when independent work can run in parallel or when a specialist materially improves quality. The main thread may complete straightforward reads and edits itself.
 
+## Kick off first
+
+Don't assume the user is a software engineer. Start every new task with the [kickoff](references/kickoff.md); it picks the route as its third step:
+
+- Read the glossary, `docs/agent-knowledge/glossary.md` and the area files it lists, and turn the request into this project's exact terms.
+- Tell the user in plain language what you understood, and ask only what the code can't answer.
+- Wait for their OK on a feature, a bug fix, a multi-phase run or an autonomous run. On any other route, start: a Direct job gets one plain line, and a session pickup re-reads the run's `kickoff.md` instead.
+- Add every term you learn to the glossary, without asking.
+
+Exact terms go in the kickoff record and the briefs. Replies to the user stay in everyday words for the whole run.
+
 ## Route first
 
 Classify the task, then pick one playbook from [playbooks](references/playbooks.md):
@@ -66,7 +77,7 @@ See [dispatching a code developer](references/dispatching-code-developer.md) for
 
 ## Implement and review
 
-Writers own only the files named in their brief. Readers may propose edits or knowledge notes, but a writer or the main thread applies them. Continue through routine fixes already authorized by the user; do not insert automatic commit, push, run-start, or approval stops. If your project has a pre-commit gate, commits go through it.
+Writers own only the files named in their brief. Readers may propose edits or knowledge notes, but a writer or the main thread applies them after validating each one ([knowledge proposals](references/knowledge-proposals.md)). Continue through routine fixes already authorized by the user; do not insert automatic commit, push, run-start, or approval stops beyond the kickoff's wait for the user's OK. If your project has a pre-commit gate, commits go through it.
 
 After any code-changing wave:
 
@@ -84,12 +95,15 @@ Read [review gate](references/review-gate.md) for the brief and disposition cont
 
 After implementation, audit the touched domain skills and explicitly loaded rules for stale claims. Use the owning `<prj>-<domain>-expert` for a single domain or `skill-auditor` for cross-domain changes. Apply confirmed docs updates in the same authorized task. Read [skill staleness audit](references/skill-staleness-audit.md).
 
+Then clear the knowledge-proposals inbox, `docs/agent-knowledge/PROPOSALS.md`: validate every entry and apply, reject or defer it with a reason ([knowledge proposals](references/knowledge-proposals.md)). Add entries by hand as agents return, since Codex has no capture hook.
+
 Record reusable, project-specific knowledge in the curated indexes:
 
 - `docs/agent-knowledge/INDEX.md` routes evidence-backed shared notes.
 - `docs/agent-rules/INDEX.md` routes rules that agents must explicitly load.
+- `docs/agent-knowledge/glossary.md` is the project's vocabulary, and the one note the main thread writes as it goes ([kickoff](references/kickoff.md)). Agents propose its entries like any other. `scripts/check-glossary.py` checks that every path and name an entry cites still exists.
 
-Readers propose notes; the main thread or an assigned writer applies them. Do not create hidden memory injection or claim that these files load automatically. Read [rule capture](references/rule-capture.md) for the bar and [domain expert template](references/domain-expert-template.md) for domain ownership.
+Readers propose notes; the main thread or an assigned writer applies them through that inbox procedure. Do not create hidden memory injection or claim that these files load automatically. Read [rule capture](references/rule-capture.md) for the bar and [domain expert template](references/domain-expert-template.md) for domain ownership.
 
 ## Finish
 
@@ -99,6 +113,8 @@ Put the outcome first. Then report:
 - the review dispositions, with who raised each one, and the dismissed findings with the filter that dismissed them;
 - what was not verified, and why;
 - every dispatched agent and its outcome;
+- every knowledge proposal with its disposition and reason, or `none received`;
+- new glossary entries, named in one plain line, or `none`;
 - residual risks and any intentionally deferred work.
 
-Don't claim verification you didn't perform. Write in plain sentences.
+Don't claim verification you didn't perform. Write in plain sentences and everyday words ([kickoff](references/kickoff.md), Writing to the user).

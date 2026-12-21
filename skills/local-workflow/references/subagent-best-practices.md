@@ -11,6 +11,8 @@ Sources (crawled 2026-09-25, CLI v2.1.282):
 - Context engineering: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents (crawled 2026-07-04)
 - Long-running harnesses: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents (crawled 2026-07-04)
 
+Contents: Frontmatter / config semantics · Current harness behavior · System-prompt body shape · Description-driven delegation · Least-privilege tools · Model + effort routing · Knowledge base · Two runtimes · Orchestration patterns · Context budgeting & overflow recovery · Smoke-testing.
+
 ## Frontmatter / config semantics (official docs)
 
 - **Fields (v2.1.282):** `name`, `description`, `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `omitClaudeMd`, `effort`, `isolation`, `color`, `initialPrompt`, `experimental`. No field has been deprecated.

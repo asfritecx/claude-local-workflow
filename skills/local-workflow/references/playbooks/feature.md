@@ -2,6 +2,8 @@
 
 **Role:** you own the design and the integration. Writers build units; you decide the shape and prove the whole works.
 
+**Kickoff:** this route waits for the user's OK on the plain summary and saves the kickoff record (`references/kickoff.md`).
+
 ## Steps (copy into todos; mark any you skip `skip: <reason>`)
 
 1. **Scope.**
@@ -29,13 +31,14 @@
    - Storage: read the value back.
    - Unit logic: tests.
 9. **Run the review gate.** Add `adversarial-reviewer` and the model-diverse second opinion when the trigger applies.
-10. **Keep guidance current:** staleness audit and rule capture.
+10. **Keep guidance current:** staleness audit, rule capture, and the knowledge-proposals inbox (`references/knowledge-proposals.md`): validate each proposal, then apply, reject or defer it.
 
 ## Done when
 
 - The acceptance criteria pass on the right surface.
 - The review dispositions are recorded and bound to the tree state.
 - The docs are audited.
+- Every knowledge proposal is applied, rejected or deferred with a reason.
 
 ## Reply shape
 
@@ -46,3 +49,5 @@
 - **Review dispositions**, with who raised each.
 - **Not verified.**
 - **Follow-ups.**
+- **Knowledge proposals**, each with its disposition, or `none received`.
+- **New glossary entries**, in one plain line, or `none`.

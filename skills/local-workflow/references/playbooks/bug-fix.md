@@ -2,6 +2,8 @@
 
 **Role:** you own the diagnosis and the proof. A fix without a reproduced failure and a passing re-run is a guess.
 
+**Kickoff:** this route waits for the user's OK on the plain summary and saves the kickoff record (`references/kickoff.md`).
+
 ## Steps (copy into todos; mark any you skip `skip: <reason>`)
 
 1. **Reproduce.**
@@ -21,7 +23,10 @@
 6. **Grep for the same pattern elsewhere.** Fix it or list the other sites.
 7. **Verify.** Paste the failing-then-passing output verbatim, then run `<your typecheck>`, `<your lint>` and `<your unit tests>` as needed.
 8. **Review gate** (`references/review-gate.md`), with the verdict bound to the tree state.
-9. **Keep guidance current.** If the bug exposed a durable invariant, consider a rule (`references/rule-capture.md`).
+9. **Keep guidance current.**
+   - Run the staleness audit when the fix changed behavior or a documented pattern.
+   - Dispose of knowledge proposals: validate each, then apply, reject or defer it (`references/knowledge-proposals.md`).
+   - If the bug exposed a durable invariant, consider a rule (`references/rule-capture.md`).
 
 **Stop rule:** after two failed fixes that share one premise, stop and attack the premise before trying again.
 
@@ -31,6 +36,7 @@
 - A regression test exists, or its absence is justified.
 - Sibling sites are handled.
 - The review dispositions are recorded.
+- Every knowledge proposal is applied, rejected or deferred with a reason.
 
 ## Reply shape
 
@@ -41,3 +47,5 @@
 - **Verification level.**
 - **Review dispositions.**
 - **Residual risk.**
+- **Knowledge proposals**, each with its disposition, or `none received`.
+- **New glossary entries**, in one plain line, or `none`.

@@ -14,6 +14,8 @@ A spawned agent sees only its brief and its own definition. It never sees the pa
 | STANDING | The run's standing orders, verbatim. | The same. |
 | REPORT | The return shape plus a status line. | The writer's status contract. |
 
+**Name things by their glossary term.** A brief uses the exact terms in the glossary (`docs/agent-knowledge/glossary.md` and its area files), never the user's everyday wording. On a run with a saved kickoff record (`kickoff.md`), GOAL and ACCEPTANCE come from its Translation and Acceptance: quote the relevant part to a writer, and give a reader its path.
+
 ## Status
 
 - **Writers** end with `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `STOPPED`.

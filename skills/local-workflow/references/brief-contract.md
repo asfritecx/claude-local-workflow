@@ -2,6 +2,8 @@
 
 A subagent sees only its brief, its own definition and any skills it preloads. It never sees this conversation, and it cannot ask you anything mid-run, so the brief is the product. Weak output usually means a weak brief. This file is the single template for readers and reviewers. For `code-developer`, `references/dispatching-code-developer.md` fills in the same fields with more writer detail.
 
+Contents: Required fields · Status vocabulary · Evidence labels · Standing orders · Fan-out and liveness · Reader brief example · Keep in sync.
+
 ## Required fields
 
 Every brief carries all nine fields. If a field is missing, don't dispatch. A field can be one line, and "none" is a valid value when it's true. Size the brief to the unit of work, not to this template.
@@ -29,11 +31,13 @@ Every brief carries all nine fields. If a field is missing, don't dispatch. A fi
 
 In a worktree session, add absolute paths and the line "do not resolve paths relative to your working directory" (`.claude/rules/worktree-agent-dispatch.md`).
 
+**Name things by their glossary term.** A brief uses the exact terms in the glossary (`docs/agent-knowledge/glossary.md` and its area files), never the user's everyday wording. On a run with a saved kickoff record (`references/kickoff.md`), GOAL and ACCEPTANCE come from its Translation and Acceptance: quote the relevant part to a writer, and give a reader its path.
+
 ## Status vocabulary
 
 - **Writers** end with their own report contract. `code-developer` (and any specialist writer you give the same contract) opens with `STATUS: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | STOPPED` (responses in `references/dispatching-code-developer.md`); `bulk-editor` returns applied edits or a STOP report; your other specialist writers, if any, return their numbered `## Output` report, with `NEEDS_CONTEXT` on a research gap.
 - **Verifier tasks** (checks, smoke tests, audits) return `PASS | ISSUES | BLOCKED`, each with its evidence. A gap is never a pass: a check that couldn't run is `BLOCKED`, not `PASS`.
-- **Readers** end with the deliverables plus `NOT COVERED: <list or none>`.
+- **Readers** end with the deliverables, then `NOT COVERED: <list or none>`, `PROPOSED KNOWLEDGE UPDATES` (or `none`) and the `CITATION_CHECK` line, all per `house-agent-contract`. A report missing one is malformed (`references/knowledge-proposals.md`).
 
 ## Evidence labels
 
