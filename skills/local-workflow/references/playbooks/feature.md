@@ -20,7 +20,7 @@
    - If an open question has an observable answer, run a throwaway experiment in the scratchpad or a worktree and report the evidence.
    - Ask the user only about genuine preferences or material choices.
 5. **Design it twice, but only when the design is contested.**
-   - Sketch two approaches. The second comes from `code-digester` with a per-call `model: "fable"` (or another model family than your session's), or from `deep-analyst`, given the same brief.
+   - Sketch two approaches. You write the first, so the second comes from another model family than your session's: `code-digester` with a per-call `model: "fable"` (`"opus"` from a Fable session), given the same brief. Outside a Fable session, `deep-analyst` works too.
    - Screen both sketches for shallow modules, information leakage and pass-through methods, then pick one and say why.
 6. **Size check.** If it meets the multi-phase entry criteria, switch to `references/playbooks/multi-phase.md`.
 7. **Build** through the brief contract.

@@ -54,7 +54,7 @@ Always:
   - The writer test: does applying the change need any decision? If yes, use `code-developer` or a specialist writer. If no, use `bulk-editor` with a verbatim old→new spec.
 - **Review gate** (`references/review-gate.md`):
   - Run `code-reviewer` after every code-changing wave.
-  - Add `adversarial-reviewer`, plus the same `code-reviewer` brief with a per-call `model: "fable"` (or another model family than your session's), for a design choice, schema change, security-sensitive path, concurrency or caching boundary, or a user request to challenge the approach.
+  - Add `adversarial-reviewer`, plus the same `code-reviewer` brief with a per-call `model: "fable"` (or another model family than `code-reviewer`'s own, whatever your session runs), for a design choice, schema change, security-sensitive path, concurrency or caching boundary, or a user request to challenge the approach.
   - Triage findings into Act on / Consider / Noted / Dismissed. Record confirmed / rejected / deferred with a reason and who raised it, and bind the verdict to the tree state.
 - **Knowledge:**
   - `docs/agent-knowledge/INDEX.md` routes to advisory notes; re-verify them in code.
@@ -100,7 +100,7 @@ Model and effort tiers live only in `.claude/rules/agents-roster.md`.
 **Routing and dispatch:**
 - **Pick the agent.** Default to `code-digester`. Use the matching `<prj>-<domain>-expert` for a single-domain stream, `skill-auditor` for cross-domain docs audits, and `deep-analyst` only when it's genuinely hard. Prefer house agents over `Explore` or `general-purpose`, including in plan mode. Use `general-purpose` only for a read-and-act thread no house agent covers, and say which capability was missing.
 - **Warm or fresh.** Continue a warm reader with `SendMessage` while its context is relevant, for example to draft a writer's spec. Send writers fresh consolidated briefs instead.
-- **Model override.** A per-call `model` accepts aliases only, and there is no per-call effort. An alias from a different model family than the session gives a real cross-family run; a same-family alias collapses to the session model.
+- **Model and effort overrides.** A per-call `model` accepts aliases only, and an alias from your session's own family runs the session's exact model. A per-call `effort` (Claude Code v2.1.292+) overrides the agent's pinned level: leave it unset unless the user asks for a level.
 - **Shared contract.** Read-only house agents preload `house-agent-contract`, which covers the read-only rule, citation form, evidence labels, the timebox and knowledge proposals. Don't restate those in briefs.
 
 ## Implement, review, keep guidance current

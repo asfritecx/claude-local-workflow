@@ -12,7 +12,7 @@
 2. **Bind the tree state:** HEAD, the diff hash, and the untracked-file list.
 3. **Run the panel in one message:**
    - `code-reviewer` at its pinned tier;
-   - `code-reviewer` with `model: "fable"` (or another model family than your session's) when the second-opinion trigger applies;
+   - `code-reviewer` with `model: "fable"` (or another model family than the reviewer's own) when the second-opinion trigger applies;
    - `adversarial-reviewer` when the change embodies a design choice.
 
    Brief each one independently, with no author rationale and no other reviewer's findings.

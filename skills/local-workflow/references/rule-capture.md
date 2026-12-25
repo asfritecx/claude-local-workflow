@@ -64,7 +64,7 @@ At the close of a multi-phase run (`references/playbooks/multi-phase.md`), run o
 
 - **Who:** two read-only reviewers in one message, briefed with the run folder's `decisions.tsv`, the ledger (if any), and the disposition tables.
   - One is `code-digester` with a judgment lens: which decisions held, which were reversed, and what cost the most rework.
-  - The other is `deep-analyst` (ideally on a different model family from the session; tier in `.claude/rules/agents-roster.md`) with a divergent lens: what the run's shape assumed that it didn't need to, and which lesson would change the next run's first decision.
+  - The other is `deep-analyst` (on a different model family from `code-digester`; tiers in `.claude/rules/agents-roster.md`) with a divergent lens: what the run's shape assumed that it didn't need to, and which lesson would change the next run's first decision.
   - The model difference is deliberate (see `references/review-gate.md`).
 - **What they don't read:** transcript `.output` files. The trail and the tree are the evidence.
 - **Output:** proposals sorted into **Accepted / Rejected / Backlog**. Each proposal is a rule edit, a skill edit, a mechanism (rung 0 above), or a `tune description` for a skill that should have triggered and didn't.

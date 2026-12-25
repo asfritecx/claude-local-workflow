@@ -37,8 +37,8 @@ REPORT: your agent's Output contract.
 ## Model-diverse second opinion
 
 - **When:** the same trigger that adds `adversarial-reviewer`. That means a material design choice, a schema change, a security-sensitive path, a concurrency or caching boundary, or a user request to challenge the approach.
-- **What:** re-send the identical `code-reviewer` brief with a per-call `model` alias from a different model family than your session (for example `model: "fable"` from an Opus session), in the same message as the other reviewers.
-  - A different-family alias gives a real cross-family run. A same-family alias would collapse back to the session model.
+- **What:** re-send the identical `code-reviewer` brief with a per-call `model` alias from a different model family than `code-reviewer`'s own `model:` (`.claude/rules/agents-roster.md`), in the same message as the other reviewers. With the kit's tiers that is `model: "fable"`, whatever model your session runs.
+  - Compare with the reviewer, not with your session: an alias from the reviewer's own family runs the same model twice.
   - The agent's own contract and tools still apply.
 - **Reading the two reports:**
   - A finding both models raise is high confidence.

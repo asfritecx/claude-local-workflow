@@ -138,6 +138,17 @@ def is_empty(section: list) -> bool:
     return not lines or bool(EMPTY_BODY.match(lines[0]))
 
 
+def mask_home(text: str) -> str:
+    """Write the home folder as ~: git tracks the inbox, and a report may quote an absolute path."""
+    home = os.path.expanduser("~").rstrip("/")
+    if home.count("/") < 2:  # "/" or "/root": nothing personal, and too short to replace safely
+        return text
+    text = re.sub(re.escape(home) + r"(?![\w-]|\.\w)", "~", text)
+    # Claude Code names a project's folder after its path, with a dash for every other character.
+    folder = re.sub(r"[^A-Za-z0-9]", "-", home)
+    return re.sub(re.escape(folder) + r"(?![A-Za-z0-9])", "~", text)
+
+
 def build_entry(payload: dict, sections: list) -> tuple:
     body_lines = []
     for section in sections:
@@ -145,12 +156,12 @@ def build_entry(payload: dict, sections: list) -> tuple:
             forged = ENTRY_HEADER.match(line) or CAPTURE_MARK.match(line)
             body_lines.append("\\" + line if forged else line)
         body_lines.append("")
-    body = "\n".join(body_lines).strip("\n")
+    body = mask_home("\n".join(body_lines).strip("\n"))
     if len(body) > MAX_ENTRY_CHARS:
         dropped = len(body) - MAX_ENTRY_CHARS
         body = body[:MAX_ENTRY_CHARS] + (
             f"\n\n[capture hook: {dropped} more characters not copied; "
-            "the full report is in the transcript below]"
+            "the full report is in the transcript named below, under ~/.claude/projects]"
         )
     # Whitespace-insensitive, so the SubagentHandback and SubagentStop copies of one
     # report collapse to one entry even when their spacing differs.
@@ -160,9 +171,11 @@ def build_entry(payload: dict, sections: list) -> tuple:
     agent_id = str(payload.get("agent_id") or payload.get("agentId") or "unknown-id")
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     lines = [f"## {stamp} · {agent_type} · {agent_id}", f"<!-- capture-key: {key} -->", "", body]
+    # The file name only: the full path holds the user's name, and git tracks the inbox.
     transcript = payload.get("agent_transcript_path")
-    if isinstance(transcript, str) and transcript:
-        lines += ["", f"Transcript: {transcript}"]
+    name = os.path.basename(transcript) if isinstance(transcript, str) else ""
+    if name:
+        lines += ["", f"Transcript: {name}"]
     return key, "\n".join(lines) + "\n\n"
 
 

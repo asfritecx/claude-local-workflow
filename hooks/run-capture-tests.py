@@ -46,7 +46,7 @@ def stop(message, agent_id="agent-1", agent_type="code-digester"):
         "hook_event_name": "SubagentStop",
         "agent_id": agent_id,
         "agent_type": agent_type,
-        "agent_transcript_path": f"/tmp/{agent_id}.jsonl",
+        "agent_transcript_path": f"/Users/someone/.claude/projects/-Users-someone-app/session-1/subagents/{agent_id}.jsonl",
         "last_assistant_message": message,
     }
 
@@ -77,7 +77,8 @@ check("pasted example: one entry", len(ENTRY.findall(text)) == 1, text)
 check("pasted example: both items kept", "Launcher output" in text and "L1, L2 and L7" in text)
 check("pasted example: CITATION_CHECK dropped", "CITATION_CHECK" not in text.split("capture-key")[-1], text)
 check("pasted example: header written", text.startswith("# Knowledge proposals inbox"))
-check("pasted example: agent identity recorded", "code-digester · agent-1" in text and "Transcript: /tmp/agent-1.jsonl" in text)
+check("pasted example: agent identity recorded", "code-digester · agent-1" in text and "Transcript: agent-1.jsonl" in text, text)
+check("pasted example: no local path, because git tracks the inbox", "someone" not in text, text)
 
 # 2. explicit empties
 for label, message in [
@@ -148,7 +149,7 @@ text = read(inbox)
 check("F1: Status/Not covered/fenced CITATION_CHECK stay inside the proposal",
       "Status rows are never deleted" in text and "Not covered by unit tests" in text
       and "wallet-ledger.ts:10" in text, text)
-check("F1: the real closing CITATION_CHECK is still dropped", text.rstrip().endswith("Transcript: /tmp/agent-1.jsonl") and text.count("CITATION_CHECK") == 1, text)
+check("F1: the real closing CITATION_CHECK is still dropped", text.rstrip().endswith("Transcript: agent-1.jsonl") and text.count("CITATION_CHECK") == 1, text)
 
 # F2: heading shapes that must be recognised
 for label, message in {
@@ -206,6 +207,21 @@ started = time.time()
 inbox = fresh()
 run(stop(("*" * 20_000) + "\n" + ("#" * 20_000) + " x\n" + ("- " * 5_000) + "\nPROPOSED KNOWLEDGE UPDATES\n- a.md: add after the long lines\n"), inbox)
 check("long marker runs: captured fast", "after the long lines" in read(inbox) and time.time() - started < 10, f"{time.time() - started:.1f}s")
+
+# 4d. a home path in the proposal text is written as ~, in the project-folder form too
+inbox = fresh()
+run(stop(
+    "PROPOSED KNOWLEDGE UPDATES\n"
+    "- /Users/someone/app/docs/a.md: add x, evidence /tmp/-Users-someone-app/log:1\n"
+    "- /Users/someone-else/b.md and /Users/someone.bak/c.md: add y\n"
+    "- the home folder is /Users/someone.\n"), inbox, env_extra={"HOME": "/Users/someone"})
+text = read(inbox)
+check("home path in the text: masked in both forms", "- ~/app/docs/a.md: add x, evidence /tmp/~-app/log:1" in text, text)
+check("home path in the text: masked before a full stop", "- the home folder is ~." in text, text)
+check("home path in the text: a longer folder name is left alone", "- /Users/someone-else/b.md and /Users/someone.bak/c.md: add y" in text, text)
+inbox = fresh()
+run(stop("PROPOSED KNOWLEDGE UPDATES\n- /a/b.md: add z\n"), inbox, env_extra={"HOME": "/"})
+check("home path in the text: HOME=/ changes nothing", "- /a/b.md: add z" in read(inbox), read(inbox))
 
 # 5. SubagentHandback payload
 inbox = fresh()
